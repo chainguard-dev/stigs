@@ -7,7 +7,7 @@
 # touching the ca-certificates stamp file, so the SHA-256 of the baked bundle
 # diverges from the digest recorded in /etc/ssl/certs/.ca-certificates.crt.sha256
 # that the CertificateAudit OVAL check compares it against. The rule must FAIL.
-FROM cgr.dev/chainguard/wolfi-base:latest@sha256:f451ed0bb366a673c00f8c785c525714aee443096c7e2376b7b98aa0b74c88d7
+FROM cgr.dev/chainguard/wolfi-base:latest@sha256:2e22ccbdda930c47e6b315a6a41a7480c595fc0a0ddfadda0fad58b1edb86e54
 
 LABEL dev.orbstack.add-ca-certificates=false
 
