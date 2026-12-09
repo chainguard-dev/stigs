@@ -436,10 +436,13 @@ var (
 var apkFIPSPackagesDocSubpkg = []byte("\nP:openssl-config-fipshardened-doc\nV:3.5.1-r0\nA:x86_64\n\nP:openssl-provider-fips-doc\nV:3.5.1-r0\nA:x86_64\n")
 
 // sshFipsClientConf and sshFipsServerConf are the OpenSSH client and server FIPS
-// policy drop-ins shipped by openssl-config-fipshardened. DetectOpenSsl's twelve
-// ssh criteria require both files to exist and to pin exactly these
-// FIPS-approved algorithm lists (the client file's directives are indented under
-// a "Host *" stanza, which the `^\s*<keyword>` patterns tolerate).
+// policy drop-ins shipped by openssl-config-fipshardened. DetectOpenSsl requires
+// each file only when its package (openssh-client or openssh-server) is
+// installed. Each server algorithm pattern accepts only the list below, in this
+// order. The client Ciphers, KexAlgorithms and MACs patterns also accept the
+// strongest-first order in sshFipsClientConfPreferStrongest. The client file's
+// directives are indented under a "Host *" stanza, which the `^\s*<keyword>`
+// patterns tolerate.
 var (
 	sshFipsClientConf = []byte("Host *\n" +
 		"    Ciphers aes128-gcm@openssh.com,aes256-gcm@openssh.com,aes256-ctr,aes192-ctr,aes128-ctr\n" +
