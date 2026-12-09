@@ -480,6 +480,58 @@ var sshFipsServerConfWrongCipher = bytes.Replace(sshFipsServerConf,
 	[]byte("Ciphers aes128-gcm@openssh.com,aes256-gcm@openssh.com,aes256-ctr,aes192-ctr,aes128-ctr\n"),
 	[]byte("Ciphers aes256-cbc\n"), 1)
 
+// sshFipsClientConfExtraCipher, sshFipsClientConfExtraKex and
+// sshFipsClientConfExtraMAC are sshFipsClientConf with one non-FIPS algorithm
+// appended to the Ciphers, KexAlgorithms or MACs line. Each keeps the original
+// order as its prefix. The client patterns choose between two orders inside a
+// parenthesized group. Without the parentheses, the original-order branch has
+// no end anchor and matches these lines, so DetectOpenSsl would pass them.
+var (
+	sshFipsClientConfExtraCipher = bytes.Replace(sshFipsClientConf,
+		[]byte("aes256-ctr,aes192-ctr,aes128-ctr\n"),
+		[]byte("aes256-ctr,aes192-ctr,aes128-ctr,chacha20-poly1305@openssh.com\n"), 1)
+	sshFipsClientConfExtraKex = bytes.Replace(sshFipsClientConf,
+		[]byte("KexAlgorithms ecdh-sha2-nistp256,ecdh-sha2-nistp384\n"),
+		[]byte("KexAlgorithms ecdh-sha2-nistp256,ecdh-sha2-nistp384,diffie-hellman-group1-sha1\n"), 1)
+	sshFipsClientConfExtraMAC = bytes.Replace(sshFipsClientConf,
+		[]byte("hmac-sha2-256,hmac-sha2-512\n"),
+		[]byte("hmac-sha2-256,hmac-sha2-512,hmac-md5\n"), 1)
+)
+
+// sshFipsClientConfStrongestFirstExtraCipher,
+// sshFipsClientConfStrongestFirstExtraKex and
+// sshFipsClientConfStrongestFirstExtraMAC append the same non-FIPS algorithms
+// to the lines of sshFipsClientConfPreferStrongest. DetectOpenSsl would pass
+// them if only the strongest-first branch of a client pattern lost its end
+// anchor. The sshFipsClientConfExtra* blobs keep the original order, so they
+// can't detect that.
+var (
+	sshFipsClientConfStrongestFirstExtraCipher = bytes.Replace(sshFipsClientConfPreferStrongest,
+		[]byte("aes256-ctr,aes192-ctr,aes128-ctr\n"),
+		[]byte("aes256-ctr,aes192-ctr,aes128-ctr,chacha20-poly1305@openssh.com\n"), 1)
+	sshFipsClientConfStrongestFirstExtraKex = bytes.Replace(sshFipsClientConfPreferStrongest,
+		[]byte("KexAlgorithms ecdh-sha2-nistp384,ecdh-sha2-nistp256\n"),
+		[]byte("KexAlgorithms ecdh-sha2-nistp384,ecdh-sha2-nistp256,diffie-hellman-group1-sha1\n"), 1)
+	sshFipsClientConfStrongestFirstExtraMAC = bytes.Replace(sshFipsClientConfPreferStrongest,
+		[]byte("hmac-sha2-512,hmac-sha2-256\n"),
+		[]byte("hmac-sha2-512,hmac-sha2-256,hmac-md5\n"), 1)
+)
+
+// sshFipsClientConfCommentedCipher, sshFipsClientConfCommentedKex and
+// sshFipsClientConfCommentedMAC are sshFipsClientConf with the Ciphers,
+// KexAlgorithms or MACs directive commented out. ssh ignores
+// the line, so the drop-in sets no value for that keyword and ssh uses its
+// defaults. Without its leading ^, a client pattern would match inside the
+// comment, and DetectOpenSsl would pass these drop-ins.
+var (
+	sshFipsClientConfCommentedCipher = bytes.Replace(sshFipsClientConf,
+		[]byte("    Ciphers "), []byte("    # Ciphers "), 1)
+	sshFipsClientConfCommentedKex = bytes.Replace(sshFipsClientConf,
+		[]byte("    KexAlgorithms "), []byte("    # KexAlgorithms "), 1)
+	sshFipsClientConfCommentedMAC = bytes.Replace(sshFipsClientConf,
+		[]byte("    MACs "), []byte("    # MACs "), 1)
+)
+
 // sshConfigMain and sshdConfigMain are the OpenSSH client/server top-level
 // configs (shipped by openssh-client / openssh-server). DetectOpenSsl requires
 // each to source its drop-in directory via an Include line so the FIPS policy
@@ -517,6 +569,23 @@ func fipsPresentOps() []overlay.Op {
 		overlay.PutFile("etc/ssh/ssh_config.d/10-ssh-fips.conf", sshFipsClientConf, 0o644, 0, 0),
 		overlay.PutFile("etc/ssh/sshd_config.d/10-sshd-fips.conf", sshFipsServerConf, 0o644, 0, 0),
 	)
+}
+
+// clientOnlyOps returns the ops for an image with openssh-client installed and
+// openssh-server absent: the OpenSSL FIPS config and packages, an apk record
+// for openssh-client only, the top-level ssh_config that Includes
+// ssh_config.d, and dropIn as ssh_config.d/10-ssh-fips.conf. DetectOpenSsl's
+// server branch is gated off, so dropIn's content alone decides the SSH
+// criteria. Returned fresh each call so callers may append without aliasing.
+func clientOnlyOps(dropIn []byte) []overlay.Op {
+	return []overlay.Op{
+		overlay.PutFile("etc/ssl/fipsmodule.cnf", fipsModuleCnf, 0o644, 0, 0),
+		overlay.PutFile("etc/ssl/openssl.cnf", opensslCnf, 0o644, 0, 0),
+		overlay.AppendFile("usr/lib/apk/db/installed", apkFIPSPackages),
+		overlay.AppendFile("usr/lib/apk/db/installed", apkOpenSSHClientStanza),
+		overlay.PutFile("etc/ssh/ssh_config", sshConfigMain, 0o644, 0, 0),
+		overlay.PutFile("etc/ssh/ssh_config.d/10-ssh-fips.conf", dropIn, 0o644, 0, 0),
+	}
 }
 
 // nonRootUID/nonRootGID is the unprivileged "nobody" identity used to make the
@@ -964,14 +1033,7 @@ func matrixCases() []matrixCase {
 			// satisfy the client branch, so the rule PASSES even with no sshd_config
 			// and no server drop-in. This mirrors the cgr.dev go-fips image.
 			name: "detect_openssl/pass_client_only_no_server",
-			ops: []overlay.Op{
-				overlay.PutFile("etc/ssl/fipsmodule.cnf", fipsModuleCnf, 0o644, 0, 0),
-				overlay.PutFile("etc/ssl/openssl.cnf", opensslCnf, 0o644, 0, 0),
-				overlay.AppendFile("usr/lib/apk/db/installed", apkFIPSPackages),
-				overlay.AppendFile("usr/lib/apk/db/installed", apkOpenSSHClientStanza),
-				overlay.PutFile("etc/ssh/ssh_config", sshConfigMain, 0o644, 0, 0),
-				overlay.PutFile("etc/ssh/ssh_config.d/10-ssh-fips.conf", sshFipsClientConf, 0o644, 0, 0),
-			},
+			ops:  clientOnlyOps(sshFipsClientConf),
 			want: map[string]results.Result{ruleDetectOpenSsl: results.Pass},
 		},
 		{
@@ -979,15 +1041,75 @@ func matrixCases() []matrixCase {
 			// algorithm ordering: the client branch accepts either ordering, so
 			// the rule PASSES.
 			name: "detect_openssl/pass_client_only_strongest_first",
-			ops: []overlay.Op{
-				overlay.PutFile("etc/ssl/fipsmodule.cnf", fipsModuleCnf, 0o644, 0, 0),
-				overlay.PutFile("etc/ssl/openssl.cnf", opensslCnf, 0o644, 0, 0),
-				overlay.AppendFile("usr/lib/apk/db/installed", apkFIPSPackages),
-				overlay.AppendFile("usr/lib/apk/db/installed", apkOpenSSHClientStanza),
-				overlay.PutFile("etc/ssh/ssh_config", sshConfigMain, 0o644, 0, 0),
-				overlay.PutFile("etc/ssh/ssh_config.d/10-ssh-fips.conf", sshFipsClientConfPreferStrongest, 0o644, 0, 0),
-			},
+			ops:  clientOnlyOps(sshFipsClientConfPreferStrongest),
 			want: map[string]results.Result{ruleDetectOpenSsl: results.Pass},
+		},
+		{
+			// Client-only image whose Ciphers line appends chacha20-poly1305 to
+			// an accepted list: the client Ciphers check fails, so the rule FAILS.
+			name: "detect_openssl/fail_client_only_extra_cipher",
+			ops:  clientOnlyOps(sshFipsClientConfExtraCipher),
+			want: map[string]results.Result{ruleDetectOpenSsl: results.Fail},
+		},
+		{
+			// Client-only image whose KexAlgorithms line appends
+			// diffie-hellman-group1-sha1 to an accepted list: the client
+			// KexAlgorithms check fails, so the rule FAILS.
+			name: "detect_openssl/fail_client_only_extra_kex",
+			ops:  clientOnlyOps(sshFipsClientConfExtraKex),
+			want: map[string]results.Result{ruleDetectOpenSsl: results.Fail},
+		},
+		{
+			// Client-only image whose MACs line appends hmac-md5 to an accepted
+			// list: the client MACs check fails, so the rule FAILS.
+			name: "detect_openssl/fail_client_only_extra_mac",
+			ops:  clientOnlyOps(sshFipsClientConfExtraMAC),
+			want: map[string]results.Result{ruleDetectOpenSsl: results.Fail},
+		},
+		{
+			// Client-only image whose strongest-first Ciphers line appends
+			// chacha20-poly1305: the client Ciphers check fails, so the rule FAILS.
+			name: "detect_openssl/fail_client_only_strongest_first_extra_cipher",
+			ops:  clientOnlyOps(sshFipsClientConfStrongestFirstExtraCipher),
+			want: map[string]results.Result{ruleDetectOpenSsl: results.Fail},
+		},
+		{
+			// Client-only image whose strongest-first KexAlgorithms line appends
+			// diffie-hellman-group1-sha1: the client KexAlgorithms check fails, so
+			// the rule FAILS.
+			name: "detect_openssl/fail_client_only_strongest_first_extra_kex",
+			ops:  clientOnlyOps(sshFipsClientConfStrongestFirstExtraKex),
+			want: map[string]results.Result{ruleDetectOpenSsl: results.Fail},
+		},
+		{
+			// Client-only image whose strongest-first MACs line appends hmac-md5:
+			// the client MACs check fails, so the rule FAILS.
+			name: "detect_openssl/fail_client_only_strongest_first_extra_mac",
+			ops:  clientOnlyOps(sshFipsClientConfStrongestFirstExtraMAC),
+			want: map[string]results.Result{ruleDetectOpenSsl: results.Fail},
+		},
+		{
+			// Client-only image whose drop-in comments out the Ciphers line: no
+			// line sets Ciphers, so the client Ciphers check fails and the rule
+			// FAILS.
+			name: "detect_openssl/fail_client_only_commented_cipher",
+			ops:  clientOnlyOps(sshFipsClientConfCommentedCipher),
+			want: map[string]results.Result{ruleDetectOpenSsl: results.Fail},
+		},
+		{
+			// Client-only image whose drop-in comments out the KexAlgorithms
+			// line: no line sets KexAlgorithms, so the client KexAlgorithms check
+			// fails and the rule FAILS.
+			name: "detect_openssl/fail_client_only_commented_kex",
+			ops:  clientOnlyOps(sshFipsClientConfCommentedKex),
+			want: map[string]results.Result{ruleDetectOpenSsl: results.Fail},
+		},
+		{
+			// Client-only image whose drop-in comments out the MACs line: no line
+			// sets MACs, so the client MACs check fails and the rule FAILS.
+			name: "detect_openssl/fail_client_only_commented_mac",
+			ops:  clientOnlyOps(sshFipsClientConfCommentedMAC),
+			want: map[string]results.Result{ruleDetectOpenSsl: results.Fail},
 		},
 		{
 			// Neither openssh package installed: both SSH branches are gated off, so
