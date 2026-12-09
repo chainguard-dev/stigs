@@ -457,6 +457,17 @@ var (
 			"PubkeyAcceptedAlgorithms ecdsa-sha2-nistp256-cert-v01@openssh.com,ecdsa-sha2-nistp384-cert-v01@openssh.com,sk-ecdsa-sha2-nistp256-cert-v01@openssh.com,rsa-sha2-512-cert-v01@openssh.com,rsa-sha2-256-cert-v01@openssh.com,ecdsa-sha2-nistp256,ecdsa-sha2-nistp384,sk-ecdsa-sha2-nistp256@openssh.com,rsa-sha2-512,rsa-sha2-256\n")
 )
 
+// sshFipsClientConfPreferStrongest is the newer openssl-config-fipshardened
+// client drop-in, which lists the same FIPS-approved algorithms strongest-first
+// (aes256-gcm before aes128-gcm, nistp384 before nistp256, sha2-512 before
+// sha2-256). DetectOpenSsl accepts either ordering, so images built from older
+// and newer packages both pass.
+var sshFipsClientConfPreferStrongest = []byte("Host *\n" +
+	"    Ciphers aes256-gcm@openssh.com,aes128-gcm@openssh.com,aes256-ctr,aes192-ctr,aes128-ctr\n" +
+	"    KexAlgorithms ecdh-sha2-nistp384,ecdh-sha2-nistp256\n" +
+	"    MACs hmac-sha2-512-etm@openssh.com,hmac-sha2-256-etm@openssh.com,hmac-sha2-512,hmac-sha2-256\n" +
+	"    RequiredRSASize 2048\n")
+
 // sshFipsServerConfWrongCipher is sshFipsServerConf with only the Ciphers line
 // downgraded to a non-FIPS cipher (aes256-cbc). Every other directive stays
 // valid, so the sole failing criterion is the sshd Ciphers content match —
@@ -957,6 +968,21 @@ func matrixCases() []matrixCase {
 				overlay.AppendFile("usr/lib/apk/db/installed", apkOpenSSHClientStanza),
 				overlay.PutFile("etc/ssh/ssh_config", sshConfigMain, 0o644, 0, 0),
 				overlay.PutFile("etc/ssh/ssh_config.d/10-ssh-fips.conf", sshFipsClientConf, 0o644, 0, 0),
+			},
+			want: map[string]results.Result{ruleDetectOpenSsl: results.Pass},
+		},
+		{
+			// Client-only image whose drop-in uses the newer strongest-first
+			// algorithm ordering: the client branch accepts either ordering, so
+			// the rule PASSES.
+			name: "detect_openssl/pass_client_only_strongest_first",
+			ops: []overlay.Op{
+				overlay.PutFile("etc/ssl/fipsmodule.cnf", fipsModuleCnf, 0o644, 0, 0),
+				overlay.PutFile("etc/ssl/openssl.cnf", opensslCnf, 0o644, 0, 0),
+				overlay.AppendFile("usr/lib/apk/db/installed", apkFIPSPackages),
+				overlay.AppendFile("usr/lib/apk/db/installed", apkOpenSSHClientStanza),
+				overlay.PutFile("etc/ssh/ssh_config", sshConfigMain, 0o644, 0, 0),
+				overlay.PutFile("etc/ssh/ssh_config.d/10-ssh-fips.conf", sshFipsClientConfPreferStrongest, 0o644, 0, 0),
 			},
 			want: map[string]results.Result{ruleDetectOpenSsl: results.Pass},
 		},

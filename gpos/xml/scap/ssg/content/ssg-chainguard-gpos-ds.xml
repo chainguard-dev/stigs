@@ -6451,17 +6451,17 @@
         </independent:environmentvariable58_object>
         <independent:textfilecontent54_object xmlns:independent="http://oval.mitre.org/XMLSchema/oval-definitions-5#independent" id="oval:org.OpenSsl:obj:9" version="1">
           <independent:filepath>/etc/ssh/ssh_config.d/10-ssh-fips.conf</independent:filepath>
-          <independent:pattern operation="pattern match">^\s*Ciphers\s+aes128-gcm@openssh\.com,aes256-gcm@openssh\.com,aes256-ctr,aes192-ctr,aes128-ctr\s*$</independent:pattern>
+          <independent:pattern operation="pattern match">^\s*Ciphers\s+(aes128-gcm@openssh\.com,aes256-gcm@openssh\.com|aes256-gcm@openssh\.com,aes128-gcm@openssh\.com),aes256-ctr,aes192-ctr,aes128-ctr\s*$</independent:pattern>
           <independent:instance datatype="int" operation="greater than or equal">1</independent:instance>
         </independent:textfilecontent54_object>
         <independent:textfilecontent54_object xmlns:independent="http://oval.mitre.org/XMLSchema/oval-definitions-5#independent" id="oval:org.OpenSsl:obj:10" version="1">
           <independent:filepath>/etc/ssh/ssh_config.d/10-ssh-fips.conf</independent:filepath>
-          <independent:pattern operation="pattern match">^\s*KexAlgorithms\s+ecdh-sha2-nistp256,ecdh-sha2-nistp384\s*$</independent:pattern>
+          <independent:pattern operation="pattern match">^\s*KexAlgorithms\s+(ecdh-sha2-nistp256,ecdh-sha2-nistp384|ecdh-sha2-nistp384,ecdh-sha2-nistp256)\s*$</independent:pattern>
           <independent:instance datatype="int" operation="greater than or equal">1</independent:instance>
         </independent:textfilecontent54_object>
         <independent:textfilecontent54_object xmlns:independent="http://oval.mitre.org/XMLSchema/oval-definitions-5#independent" id="oval:org.OpenSsl:obj:11" version="1">
           <independent:filepath>/etc/ssh/ssh_config.d/10-ssh-fips.conf</independent:filepath>
-          <independent:pattern operation="pattern match">^\s*MACs\s+hmac-sha2-256-etm@openssh\.com,hmac-sha2-512-etm@openssh\.com,hmac-sha2-256,hmac-sha2-512\s*$</independent:pattern>
+          <independent:pattern operation="pattern match">^\s*MACs\s+(hmac-sha2-256-etm@openssh\.com,hmac-sha2-512-etm@openssh\.com,hmac-sha2-256,hmac-sha2-512|hmac-sha2-512-etm@openssh\.com,hmac-sha2-256-etm@openssh\.com,hmac-sha2-512,hmac-sha2-256)\s*$</independent:pattern>
           <independent:instance datatype="int" operation="greater than or equal">1</independent:instance>
         </independent:textfilecontent54_object>
         <independent:textfilecontent54_object xmlns:independent="http://oval.mitre.org/XMLSchema/oval-definitions-5#independent" id="oval:org.OpenSsl:obj:12" version="1">
