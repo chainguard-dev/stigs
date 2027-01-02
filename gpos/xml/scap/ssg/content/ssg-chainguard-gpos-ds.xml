@@ -6276,7 +6276,7 @@
         <definition id="oval:org.OpenSsl:def:1" version="1" class="compliance">
           <metadata>
             <title>Check for OpenSSL FIPS Packages</title>
-            <description>Ensure that the necessary OpenSSL FIPS packages and configuration files are present, and that the OPENSSL_CONF environment variable is either unset or set to /etc/ssl/openssl.cnf. Additionally verify that the OpenSSH client and server FIPS policy drop-ins (/etc/ssh/ssh_config.d/10-ssh-fips.conf and /etc/ssh/sshd_config.d/10-sshd-fips.conf) are present and pin the FIPS-approved ciphers, key-exchange, MAC, and signature algorithms. The main /etc/ssh/ssh_config and /etc/ssh/sshd_config must in turn Include their respective *_config.d/*.conf drop-in directories so the policy is applied. The client checks apply only when openssh-client is installed and the server checks only when openssh-server is installed.</description>
+            <description>Ensure that the necessary OpenSSL FIPS packages and configuration files are present, and that the OPENSSL_CONF environment variable is either unset or set to /etc/ssl/openssl.cnf. Additionally verify that the OpenSSH client and server FIPS policy drop-ins (/etc/ssh/ssh_config.d/10-ssh-fips.conf and /etc/ssh/sshd_config.d/10-sshd-fips.conf) pin the FIPS-approved ciphers, key-exchange, MAC, and signature algorithms, and that no unapproved assignment of those keywords appears in the main config or in a drop-in that OpenSSH reads before or at the FIPS drop-in. OpenSSH uses the first value it reads for each keyword, and Include expands drop-ins in lexical order, so a later drop-in such as ssh_config.d/20-ssh-default.conf cannot override an earlier FIPS value. The main /etc/ssh/ssh_config and /etc/ssh/sshd_config must in turn Include their respective *_config.d/*.conf drop-in directories so the policy is applied. The client checks apply only when openssh-client is installed and the server checks only when openssh-server is installed.</description>
             <reference source="Custom"/>
             <affected family="unix">
               <platform>Chainguard</platform>
@@ -6300,6 +6300,14 @@
                 <criterion comment="ssh_config.d/10-ssh-fips.conf sets the FIPS-approved KexAlgorithms" test_ref="oval:org.OpenSsl:tst:10"/>
                 <criterion comment="ssh_config.d/10-ssh-fips.conf sets the FIPS-approved MACs" test_ref="oval:org.OpenSsl:tst:11"/>
                 <criterion comment="ssh_config.d/10-ssh-fips.conf sets RequiredRSASize 2048" test_ref="oval:org.OpenSsl:tst:12"/>
+                <criterion comment="no unapproved Ciphers assignment in /etc/ssh/ssh_config" test_ref="oval:org.OpenSsl:tst:25"/>
+                <criterion comment="no unapproved Ciphers assignment in drop-ins read before or at 10-ssh-fips.conf" test_ref="oval:org.OpenSsl:tst:26"/>
+                <criterion comment="no unapproved KexAlgorithms assignment in /etc/ssh/ssh_config" test_ref="oval:org.OpenSsl:tst:27"/>
+                <criterion comment="no unapproved KexAlgorithms assignment in drop-ins read before or at 10-ssh-fips.conf" test_ref="oval:org.OpenSsl:tst:28"/>
+                <criterion comment="no unapproved MACs assignment in /etc/ssh/ssh_config" test_ref="oval:org.OpenSsl:tst:29"/>
+                <criterion comment="no unapproved MACs assignment in drop-ins read before or at 10-ssh-fips.conf" test_ref="oval:org.OpenSsl:tst:30"/>
+                <criterion comment="no unapproved RequiredRSASize assignment in /etc/ssh/ssh_config" test_ref="oval:org.OpenSsl:tst:31"/>
+                <criterion comment="no unapproved RequiredRSASize assignment in drop-ins read before or at 10-ssh-fips.conf" test_ref="oval:org.OpenSsl:tst:32"/>
               </criteria>
             </criteria>
             <!-- OpenSSH server FIPS policy is enforced only when openssh-server is installed. -->
@@ -6315,6 +6323,22 @@
                 <criterion comment="sshd_config.d/10-sshd-fips.conf sets the FIPS-approved CASignatureAlgorithms" test_ref="oval:org.OpenSsl:tst:18"/>
                 <criterion comment="sshd_config.d/10-sshd-fips.conf sets the FIPS-approved HostBasedAcceptedAlgorithms" test_ref="oval:org.OpenSsl:tst:19"/>
                 <criterion comment="sshd_config.d/10-sshd-fips.conf sets the FIPS-approved PubkeyAcceptedAlgorithms" test_ref="oval:org.OpenSsl:tst:20"/>
+                <criterion comment="no unapproved Ciphers assignment in /etc/ssh/sshd_config" test_ref="oval:org.OpenSsl:tst:33"/>
+                <criterion comment="no unapproved Ciphers assignment in drop-ins read before or at 10-sshd-fips.conf" test_ref="oval:org.OpenSsl:tst:34"/>
+                <criterion comment="no unapproved KexAlgorithms assignment in /etc/ssh/sshd_config" test_ref="oval:org.OpenSsl:tst:35"/>
+                <criterion comment="no unapproved KexAlgorithms assignment in drop-ins read before or at 10-sshd-fips.conf" test_ref="oval:org.OpenSsl:tst:36"/>
+                <criterion comment="no unapproved MACs assignment in /etc/ssh/sshd_config" test_ref="oval:org.OpenSsl:tst:37"/>
+                <criterion comment="no unapproved MACs assignment in drop-ins read before or at 10-sshd-fips.conf" test_ref="oval:org.OpenSsl:tst:38"/>
+                <criterion comment="no unapproved RequiredRSASize assignment in /etc/ssh/sshd_config" test_ref="oval:org.OpenSsl:tst:39"/>
+                <criterion comment="no unapproved RequiredRSASize assignment in drop-ins read before or at 10-sshd-fips.conf" test_ref="oval:org.OpenSsl:tst:40"/>
+                <criterion comment="no unapproved HostKeyAlgorithms assignment in /etc/ssh/sshd_config" test_ref="oval:org.OpenSsl:tst:41"/>
+                <criterion comment="no unapproved HostKeyAlgorithms assignment in drop-ins read before or at 10-sshd-fips.conf" test_ref="oval:org.OpenSsl:tst:42"/>
+                <criterion comment="no unapproved CASignatureAlgorithms assignment in /etc/ssh/sshd_config" test_ref="oval:org.OpenSsl:tst:43"/>
+                <criterion comment="no unapproved CASignatureAlgorithms assignment in drop-ins read before or at 10-sshd-fips.conf" test_ref="oval:org.OpenSsl:tst:44"/>
+                <criterion comment="no unapproved HostBasedAcceptedAlgorithms assignment in /etc/ssh/sshd_config" test_ref="oval:org.OpenSsl:tst:45"/>
+                <criterion comment="no unapproved HostBasedAcceptedAlgorithms assignment in drop-ins read before or at 10-sshd-fips.conf" test_ref="oval:org.OpenSsl:tst:46"/>
+                <criterion comment="no unapproved PubkeyAcceptedAlgorithms assignment in /etc/ssh/sshd_config" test_ref="oval:org.OpenSsl:tst:47"/>
+                <criterion comment="no unapproved PubkeyAcceptedAlgorithms assignment in drop-ins read before or at 10-sshd-fips.conf" test_ref="oval:org.OpenSsl:tst:48"/>
               </criteria>
             </criteria>
           </criteria>
@@ -6394,19 +6418,91 @@
         <independent:textfilecontent54_test xmlns:independent="http://oval.mitre.org/XMLSchema/oval-definitions-5#independent" id="oval:org.OpenSsl:tst:24" version="1" check="all" check_existence="at_least_one_exists" comment="openssh-server package is installed">
           <independent:object object_ref="oval:org.OpenSsl:obj:24"/>
         </independent:textfilecontent54_test>
+        <independent:textfilecontent54_test xmlns:independent="http://oval.mitre.org/XMLSchema/oval-definitions-5#independent" id="oval:org.OpenSsl:tst:25" version="1" check="all" check_existence="none_exist" comment="no unapproved Ciphers assignment in /etc/ssh/ssh_config">
+          <independent:object object_ref="oval:org.OpenSsl:obj:25"/>
+        </independent:textfilecontent54_test>
+        <independent:textfilecontent54_test xmlns:independent="http://oval.mitre.org/XMLSchema/oval-definitions-5#independent" id="oval:org.OpenSsl:tst:26" version="1" check="all" check_existence="none_exist" comment="no unapproved Ciphers assignment in drop-ins read before or at 10-ssh-fips.conf">
+          <independent:object object_ref="oval:org.OpenSsl:obj:26"/>
+        </independent:textfilecontent54_test>
+        <independent:textfilecontent54_test xmlns:independent="http://oval.mitre.org/XMLSchema/oval-definitions-5#independent" id="oval:org.OpenSsl:tst:27" version="1" check="all" check_existence="none_exist" comment="no unapproved KexAlgorithms assignment in /etc/ssh/ssh_config">
+          <independent:object object_ref="oval:org.OpenSsl:obj:27"/>
+        </independent:textfilecontent54_test>
+        <independent:textfilecontent54_test xmlns:independent="http://oval.mitre.org/XMLSchema/oval-definitions-5#independent" id="oval:org.OpenSsl:tst:28" version="1" check="all" check_existence="none_exist" comment="no unapproved KexAlgorithms assignment in drop-ins read before or at 10-ssh-fips.conf">
+          <independent:object object_ref="oval:org.OpenSsl:obj:28"/>
+        </independent:textfilecontent54_test>
+        <independent:textfilecontent54_test xmlns:independent="http://oval.mitre.org/XMLSchema/oval-definitions-5#independent" id="oval:org.OpenSsl:tst:29" version="1" check="all" check_existence="none_exist" comment="no unapproved MACs assignment in /etc/ssh/ssh_config">
+          <independent:object object_ref="oval:org.OpenSsl:obj:29"/>
+        </independent:textfilecontent54_test>
+        <independent:textfilecontent54_test xmlns:independent="http://oval.mitre.org/XMLSchema/oval-definitions-5#independent" id="oval:org.OpenSsl:tst:30" version="1" check="all" check_existence="none_exist" comment="no unapproved MACs assignment in drop-ins read before or at 10-ssh-fips.conf">
+          <independent:object object_ref="oval:org.OpenSsl:obj:30"/>
+        </independent:textfilecontent54_test>
+        <independent:textfilecontent54_test xmlns:independent="http://oval.mitre.org/XMLSchema/oval-definitions-5#independent" id="oval:org.OpenSsl:tst:31" version="1" check="all" check_existence="none_exist" comment="no unapproved RequiredRSASize assignment in /etc/ssh/ssh_config">
+          <independent:object object_ref="oval:org.OpenSsl:obj:31"/>
+        </independent:textfilecontent54_test>
+        <independent:textfilecontent54_test xmlns:independent="http://oval.mitre.org/XMLSchema/oval-definitions-5#independent" id="oval:org.OpenSsl:tst:32" version="1" check="all" check_existence="none_exist" comment="no unapproved RequiredRSASize assignment in drop-ins read before or at 10-ssh-fips.conf">
+          <independent:object object_ref="oval:org.OpenSsl:obj:32"/>
+        </independent:textfilecontent54_test>
+        <independent:textfilecontent54_test xmlns:independent="http://oval.mitre.org/XMLSchema/oval-definitions-5#independent" id="oval:org.OpenSsl:tst:33" version="1" check="all" check_existence="none_exist" comment="no unapproved Ciphers assignment in /etc/ssh/sshd_config">
+          <independent:object object_ref="oval:org.OpenSsl:obj:33"/>
+        </independent:textfilecontent54_test>
+        <independent:textfilecontent54_test xmlns:independent="http://oval.mitre.org/XMLSchema/oval-definitions-5#independent" id="oval:org.OpenSsl:tst:34" version="1" check="all" check_existence="none_exist" comment="no unapproved Ciphers assignment in drop-ins read before or at 10-sshd-fips.conf">
+          <independent:object object_ref="oval:org.OpenSsl:obj:34"/>
+        </independent:textfilecontent54_test>
+        <independent:textfilecontent54_test xmlns:independent="http://oval.mitre.org/XMLSchema/oval-definitions-5#independent" id="oval:org.OpenSsl:tst:35" version="1" check="all" check_existence="none_exist" comment="no unapproved KexAlgorithms assignment in /etc/ssh/sshd_config">
+          <independent:object object_ref="oval:org.OpenSsl:obj:35"/>
+        </independent:textfilecontent54_test>
+        <independent:textfilecontent54_test xmlns:independent="http://oval.mitre.org/XMLSchema/oval-definitions-5#independent" id="oval:org.OpenSsl:tst:36" version="1" check="all" check_existence="none_exist" comment="no unapproved KexAlgorithms assignment in drop-ins read before or at 10-sshd-fips.conf">
+          <independent:object object_ref="oval:org.OpenSsl:obj:36"/>
+        </independent:textfilecontent54_test>
+        <independent:textfilecontent54_test xmlns:independent="http://oval.mitre.org/XMLSchema/oval-definitions-5#independent" id="oval:org.OpenSsl:tst:37" version="1" check="all" check_existence="none_exist" comment="no unapproved MACs assignment in /etc/ssh/sshd_config">
+          <independent:object object_ref="oval:org.OpenSsl:obj:37"/>
+        </independent:textfilecontent54_test>
+        <independent:textfilecontent54_test xmlns:independent="http://oval.mitre.org/XMLSchema/oval-definitions-5#independent" id="oval:org.OpenSsl:tst:38" version="1" check="all" check_existence="none_exist" comment="no unapproved MACs assignment in drop-ins read before or at 10-sshd-fips.conf">
+          <independent:object object_ref="oval:org.OpenSsl:obj:38"/>
+        </independent:textfilecontent54_test>
+        <independent:textfilecontent54_test xmlns:independent="http://oval.mitre.org/XMLSchema/oval-definitions-5#independent" id="oval:org.OpenSsl:tst:39" version="1" check="all" check_existence="none_exist" comment="no unapproved RequiredRSASize assignment in /etc/ssh/sshd_config">
+          <independent:object object_ref="oval:org.OpenSsl:obj:39"/>
+        </independent:textfilecontent54_test>
+        <independent:textfilecontent54_test xmlns:independent="http://oval.mitre.org/XMLSchema/oval-definitions-5#independent" id="oval:org.OpenSsl:tst:40" version="1" check="all" check_existence="none_exist" comment="no unapproved RequiredRSASize assignment in drop-ins read before or at 10-sshd-fips.conf">
+          <independent:object object_ref="oval:org.OpenSsl:obj:40"/>
+        </independent:textfilecontent54_test>
+        <independent:textfilecontent54_test xmlns:independent="http://oval.mitre.org/XMLSchema/oval-definitions-5#independent" id="oval:org.OpenSsl:tst:41" version="1" check="all" check_existence="none_exist" comment="no unapproved HostKeyAlgorithms assignment in /etc/ssh/sshd_config">
+          <independent:object object_ref="oval:org.OpenSsl:obj:41"/>
+        </independent:textfilecontent54_test>
+        <independent:textfilecontent54_test xmlns:independent="http://oval.mitre.org/XMLSchema/oval-definitions-5#independent" id="oval:org.OpenSsl:tst:42" version="1" check="all" check_existence="none_exist" comment="no unapproved HostKeyAlgorithms assignment in drop-ins read before or at 10-sshd-fips.conf">
+          <independent:object object_ref="oval:org.OpenSsl:obj:42"/>
+        </independent:textfilecontent54_test>
+        <independent:textfilecontent54_test xmlns:independent="http://oval.mitre.org/XMLSchema/oval-definitions-5#independent" id="oval:org.OpenSsl:tst:43" version="1" check="all" check_existence="none_exist" comment="no unapproved CASignatureAlgorithms assignment in /etc/ssh/sshd_config">
+          <independent:object object_ref="oval:org.OpenSsl:obj:43"/>
+        </independent:textfilecontent54_test>
+        <independent:textfilecontent54_test xmlns:independent="http://oval.mitre.org/XMLSchema/oval-definitions-5#independent" id="oval:org.OpenSsl:tst:44" version="1" check="all" check_existence="none_exist" comment="no unapproved CASignatureAlgorithms assignment in drop-ins read before or at 10-sshd-fips.conf">
+          <independent:object object_ref="oval:org.OpenSsl:obj:44"/>
+        </independent:textfilecontent54_test>
+        <independent:textfilecontent54_test xmlns:independent="http://oval.mitre.org/XMLSchema/oval-definitions-5#independent" id="oval:org.OpenSsl:tst:45" version="1" check="all" check_existence="none_exist" comment="no unapproved HostBasedAcceptedAlgorithms assignment in /etc/ssh/sshd_config">
+          <independent:object object_ref="oval:org.OpenSsl:obj:45"/>
+        </independent:textfilecontent54_test>
+        <independent:textfilecontent54_test xmlns:independent="http://oval.mitre.org/XMLSchema/oval-definitions-5#independent" id="oval:org.OpenSsl:tst:46" version="1" check="all" check_existence="none_exist" comment="no unapproved HostBasedAcceptedAlgorithms assignment in drop-ins read before or at 10-sshd-fips.conf">
+          <independent:object object_ref="oval:org.OpenSsl:obj:46"/>
+        </independent:textfilecontent54_test>
+        <independent:textfilecontent54_test xmlns:independent="http://oval.mitre.org/XMLSchema/oval-definitions-5#independent" id="oval:org.OpenSsl:tst:47" version="1" check="all" check_existence="none_exist" comment="no unapproved PubkeyAcceptedAlgorithms assignment in /etc/ssh/sshd_config">
+          <independent:object object_ref="oval:org.OpenSsl:obj:47"/>
+        </independent:textfilecontent54_test>
+        <independent:textfilecontent54_test xmlns:independent="http://oval.mitre.org/XMLSchema/oval-definitions-5#independent" id="oval:org.OpenSsl:tst:48" version="1" check="all" check_existence="none_exist" comment="no unapproved PubkeyAcceptedAlgorithms assignment in drop-ins read before or at 10-sshd-fips.conf">
+          <independent:object object_ref="oval:org.OpenSsl:obj:48"/>
+        </independent:textfilecontent54_test>
       </tests>
       <objects>
-        <!-- obj:1 collects any file under /etc/ssl whose basename contains
-             "fipsmodule" (e.g. /etc/ssl/fipsmodule.cnf). Without <unix:behaviors>
-             the default recurse_direction is "none" so OVAL never looks inside
-             /etc/ssl and the pattern is silently never applied. -->
+        <!-- obj:1 collects any file under /etc/ssl whose basename contains "fipsmodule"
+             (e.g. /etc/ssl/fipsmodule.cnf). Without <unix:behaviors> the default
+             recurse_direction is "none" so OVAL never looks inside /etc/ssl and the
+             pattern is silently never applied. -->
         <unix:file_object xmlns:unix="http://oval.mitre.org/XMLSchema/oval-definitions-5#unix" id="oval:org.OpenSsl:obj:1" version="1">
           <unix:behaviors recurse="symlinks and directories" recurse_direction="down" max_depth="-1" recurse_file_system="local"/>
           <unix:path>/etc/ssl</unix:path>
           <unix:filename operation="pattern match">(?=.*fipsmodule).*</unix:filename>
         </unix:file_object>
-        <!-- obj:2 collects any file under /etc/ssl whose basename contains
-             "openssl" (e.g. /etc/ssl/openssl.cnf). Same recursion rationale as obj:1. -->
+        <!-- obj:2 collects any file under /etc/ssl whose basename contains "openssl"
+             (e.g. /etc/ssl/openssl.cnf). Same recursion rationale as obj:1. -->
         <unix:file_object xmlns:unix="http://oval.mitre.org/XMLSchema/oval-definitions-5#unix" id="oval:org.OpenSsl:obj:2" version="1">
           <unix:behaviors recurse="symlinks and directories" recurse_direction="down" max_depth="-1" recurse_file_system="local"/>
           <unix:path>/etc/ssl</unix:path>
@@ -6442,9 +6538,8 @@
         <!-- obj:8 reads the OPENSSL_CONF environment variable configured on the
              scanned image/container. In offline mode oscap sources it from
              OSCAP_CONTAINER_VARS (the target's Config.Env), which oscap-docker
-             populates. Paired with tst:8's any_exist + check=all, the criterion
-             is satisfied when OPENSSL_CONF is unset OR set to
-             /etc/ssl/openssl.cnf. -->
+             populates. Paired with tst:8's any_exist + check=all, the criterion is
+             satisfied when OPENSSL_CONF is unset OR set to /etc/ssl/openssl.cnf. -->
         <independent:environmentvariable58_object xmlns:independent="http://oval.mitre.org/XMLSchema/oval-definitions-5#independent" id="oval:org.OpenSsl:obj:8" version="1">
           <independent:pid xsi:nil="true" datatype="int"/>
           <independent:name>OPENSSL_CONF</independent:name>
@@ -6530,6 +6625,138 @@
           <independent:filename>installed</independent:filename>
           <independent:pattern operation="pattern match">^P:openssh-server(-\d+\.\d+\.\d+)?$</independent:pattern>
           <independent:instance datatype="int">1</independent:instance>
+        </independent:textfilecontent54_object>
+        <independent:textfilecontent54_object xmlns:independent="http://oval.mitre.org/XMLSchema/oval-definitions-5#independent" id="oval:org.OpenSsl:obj:25" version="1">
+          <independent:filepath>/etc/ssh/ssh_config</independent:filepath>
+          <independent:pattern operation="pattern match">^\s*(?i:Ciphers)(?:\s*=\s*|\s+)(?!(?:aes128-gcm@openssh\.com,aes256-gcm@openssh\.com,aes256-ctr,aes192-ctr,aes128-ctr|aes256-gcm@openssh\.com,aes128-gcm@openssh\.com,aes256-ctr,aes192-ctr,aes128-ctr)\s*$)\S.*$|^\s*(?i:Ciphers)\s*$</independent:pattern>
+          <independent:instance datatype="int" operation="greater than or equal">1</independent:instance>
+        </independent:textfilecontent54_object>
+        <independent:textfilecontent54_object xmlns:independent="http://oval.mitre.org/XMLSchema/oval-definitions-5#independent" id="oval:org.OpenSsl:obj:26" version="1">
+          <independent:path>/etc/ssh/ssh_config.d</independent:path>
+          <independent:filename operation="pattern match">^([ !"#\$%'\(\)\*\+,\-\./0].*|1[ !"#\$%'\(\)\*\+,\-\./].*|10[ !"#\$%'\(\)\*\+,].*|10\-[ !"#\$%'\(\)\*\+,\-\./0123456789:;=\?@ABCDEFGHIJKLMNOPQRSTUVWXYZ\[\\\]\^_`abcdefghijklmnopqr].*|10\-s[ !"#\$%'\(\)\*\+,\-\./0123456789:;=\?@ABCDEFGHIJKLMNOPQRSTUVWXYZ\[\\\]\^_`abcdefghijklmnopqr].*|10\-ss[ !"#\$%'\(\)\*\+,\-\./0123456789:;=\?@ABCDEFGHIJKLMNOPQRSTUVWXYZ\[\\\]\^_`abcdefg].*|10\-ssh[ !"#\$%'\(\)\*\+,].*|10\-ssh\-[ !"#\$%'\(\)\*\+,\-\./0123456789:;=\?@ABCDEFGHIJKLMNOPQRSTUVWXYZ\[\\\]\^_`abcde].*|10\-ssh\-f[ !"#\$%'\(\)\*\+,\-\./0123456789:;=\?@ABCDEFGHIJKLMNOPQRSTUVWXYZ\[\\\]\^_`abcdefgh].*|10\-ssh\-fi[ !"#\$%'\(\)\*\+,\-\./0123456789:;=\?@ABCDEFGHIJKLMNOPQRSTUVWXYZ\[\\\]\^_`abcdefghijklmno].*|10\-ssh\-fip[ !"#\$%'\(\)\*\+,\-\./0123456789:;=\?@ABCDEFGHIJKLMNOPQRSTUVWXYZ\[\\\]\^_`abcdefghijklmnopqr].*|10\-ssh\-fips[ !"#\$%'\(\)\*\+,\-].*|10\-ssh\-fips\.[ !"#\$%'\(\)\*\+,\-\./0123456789:;=\?@ABCDEFGHIJKLMNOPQRSTUVWXYZ\[\\\]\^_`ab].*|10\-ssh\-fips\.c[ !"#\$%'\(\)\*\+,\-\./0123456789:;=\?@ABCDEFGHIJKLMNOPQRSTUVWXYZ\[\\\]\^_`abcdefghijklmn].*|10\-ssh\-fips\.co[ !"#\$%'\(\)\*\+,\-\./0123456789:;=\?@ABCDEFGHIJKLMNOPQRSTUVWXYZ\[\\\]\^_`abcdefghijklm].*|10\-ssh\-fips\.con[ !"#\$%'\(\)\*\+,\-\./0123456789:;=\?@ABCDEFGHIJKLMNOPQRSTUVWXYZ\[\\\]\^_`abcde].*|10\-ssh\-fips\.conf|1|10|10\-|10\-s|10\-ss|10\-ssh|10\-ssh\-|10\-ssh\-f|10\-ssh\-fi|10\-ssh\-fip|10\-ssh\-fips|10\-ssh\-fips\.|10\-ssh\-fips\.c|10\-ssh\-fips\.co|10\-ssh\-fips\.con)$</independent:filename>
+          <independent:pattern operation="pattern match">^\s*(?i:Ciphers)(?:\s*=\s*|\s+)(?!(?:aes128-gcm@openssh\.com,aes256-gcm@openssh\.com,aes256-ctr,aes192-ctr,aes128-ctr|aes256-gcm@openssh\.com,aes128-gcm@openssh\.com,aes256-ctr,aes192-ctr,aes128-ctr)\s*$)\S.*$|^\s*(?i:Ciphers)\s*$</independent:pattern>
+          <independent:instance datatype="int" operation="greater than or equal">1</independent:instance>
+        </independent:textfilecontent54_object>
+        <independent:textfilecontent54_object xmlns:independent="http://oval.mitre.org/XMLSchema/oval-definitions-5#independent" id="oval:org.OpenSsl:obj:27" version="1">
+          <independent:filepath>/etc/ssh/ssh_config</independent:filepath>
+          <independent:pattern operation="pattern match">^\s*(?i:KexAlgorithms)(?:\s*=\s*|\s+)(?!(?:ecdh-sha2-nistp256,ecdh-sha2-nistp384|ecdh-sha2-nistp384,ecdh-sha2-nistp256)\s*$)\S.*$|^\s*(?i:KexAlgorithms)\s*$</independent:pattern>
+          <independent:instance datatype="int" operation="greater than or equal">1</independent:instance>
+        </independent:textfilecontent54_object>
+        <independent:textfilecontent54_object xmlns:independent="http://oval.mitre.org/XMLSchema/oval-definitions-5#independent" id="oval:org.OpenSsl:obj:28" version="1">
+          <independent:path>/etc/ssh/ssh_config.d</independent:path>
+          <independent:filename operation="pattern match">^([ !"#\$%'\(\)\*\+,\-\./0].*|1[ !"#\$%'\(\)\*\+,\-\./].*|10[ !"#\$%'\(\)\*\+,].*|10\-[ !"#\$%'\(\)\*\+,\-\./0123456789:;=\?@ABCDEFGHIJKLMNOPQRSTUVWXYZ\[\\\]\^_`abcdefghijklmnopqr].*|10\-s[ !"#\$%'\(\)\*\+,\-\./0123456789:;=\?@ABCDEFGHIJKLMNOPQRSTUVWXYZ\[\\\]\^_`abcdefghijklmnopqr].*|10\-ss[ !"#\$%'\(\)\*\+,\-\./0123456789:;=\?@ABCDEFGHIJKLMNOPQRSTUVWXYZ\[\\\]\^_`abcdefg].*|10\-ssh[ !"#\$%'\(\)\*\+,].*|10\-ssh\-[ !"#\$%'\(\)\*\+,\-\./0123456789:;=\?@ABCDEFGHIJKLMNOPQRSTUVWXYZ\[\\\]\^_`abcde].*|10\-ssh\-f[ !"#\$%'\(\)\*\+,\-\./0123456789:;=\?@ABCDEFGHIJKLMNOPQRSTUVWXYZ\[\\\]\^_`abcdefgh].*|10\-ssh\-fi[ !"#\$%'\(\)\*\+,\-\./0123456789:;=\?@ABCDEFGHIJKLMNOPQRSTUVWXYZ\[\\\]\^_`abcdefghijklmno].*|10\-ssh\-fip[ !"#\$%'\(\)\*\+,\-\./0123456789:;=\?@ABCDEFGHIJKLMNOPQRSTUVWXYZ\[\\\]\^_`abcdefghijklmnopqr].*|10\-ssh\-fips[ !"#\$%'\(\)\*\+,\-].*|10\-ssh\-fips\.[ !"#\$%'\(\)\*\+,\-\./0123456789:;=\?@ABCDEFGHIJKLMNOPQRSTUVWXYZ\[\\\]\^_`ab].*|10\-ssh\-fips\.c[ !"#\$%'\(\)\*\+,\-\./0123456789:;=\?@ABCDEFGHIJKLMNOPQRSTUVWXYZ\[\\\]\^_`abcdefghijklmn].*|10\-ssh\-fips\.co[ !"#\$%'\(\)\*\+,\-\./0123456789:;=\?@ABCDEFGHIJKLMNOPQRSTUVWXYZ\[\\\]\^_`abcdefghijklm].*|10\-ssh\-fips\.con[ !"#\$%'\(\)\*\+,\-\./0123456789:;=\?@ABCDEFGHIJKLMNOPQRSTUVWXYZ\[\\\]\^_`abcde].*|10\-ssh\-fips\.conf|1|10|10\-|10\-s|10\-ss|10\-ssh|10\-ssh\-|10\-ssh\-f|10\-ssh\-fi|10\-ssh\-fip|10\-ssh\-fips|10\-ssh\-fips\.|10\-ssh\-fips\.c|10\-ssh\-fips\.co|10\-ssh\-fips\.con)$</independent:filename>
+          <independent:pattern operation="pattern match">^\s*(?i:KexAlgorithms)(?:\s*=\s*|\s+)(?!(?:ecdh-sha2-nistp256,ecdh-sha2-nistp384|ecdh-sha2-nistp384,ecdh-sha2-nistp256)\s*$)\S.*$|^\s*(?i:KexAlgorithms)\s*$</independent:pattern>
+          <independent:instance datatype="int" operation="greater than or equal">1</independent:instance>
+        </independent:textfilecontent54_object>
+        <independent:textfilecontent54_object xmlns:independent="http://oval.mitre.org/XMLSchema/oval-definitions-5#independent" id="oval:org.OpenSsl:obj:29" version="1">
+          <independent:filepath>/etc/ssh/ssh_config</independent:filepath>
+          <independent:pattern operation="pattern match">^\s*(?i:MACs)(?:\s*=\s*|\s+)(?!(?:hmac-sha2-256-etm@openssh\.com,hmac-sha2-512-etm@openssh\.com,hmac-sha2-256,hmac-sha2-512|hmac-sha2-512-etm@openssh\.com,hmac-sha2-256-etm@openssh\.com,hmac-sha2-512,hmac-sha2-256)\s*$)\S.*$|^\s*(?i:MACs)\s*$</independent:pattern>
+          <independent:instance datatype="int" operation="greater than or equal">1</independent:instance>
+        </independent:textfilecontent54_object>
+        <independent:textfilecontent54_object xmlns:independent="http://oval.mitre.org/XMLSchema/oval-definitions-5#independent" id="oval:org.OpenSsl:obj:30" version="1">
+          <independent:path>/etc/ssh/ssh_config.d</independent:path>
+          <independent:filename operation="pattern match">^([ !"#\$%'\(\)\*\+,\-\./0].*|1[ !"#\$%'\(\)\*\+,\-\./].*|10[ !"#\$%'\(\)\*\+,].*|10\-[ !"#\$%'\(\)\*\+,\-\./0123456789:;=\?@ABCDEFGHIJKLMNOPQRSTUVWXYZ\[\\\]\^_`abcdefghijklmnopqr].*|10\-s[ !"#\$%'\(\)\*\+,\-\./0123456789:;=\?@ABCDEFGHIJKLMNOPQRSTUVWXYZ\[\\\]\^_`abcdefghijklmnopqr].*|10\-ss[ !"#\$%'\(\)\*\+,\-\./0123456789:;=\?@ABCDEFGHIJKLMNOPQRSTUVWXYZ\[\\\]\^_`abcdefg].*|10\-ssh[ !"#\$%'\(\)\*\+,].*|10\-ssh\-[ !"#\$%'\(\)\*\+,\-\./0123456789:;=\?@ABCDEFGHIJKLMNOPQRSTUVWXYZ\[\\\]\^_`abcde].*|10\-ssh\-f[ !"#\$%'\(\)\*\+,\-\./0123456789:;=\?@ABCDEFGHIJKLMNOPQRSTUVWXYZ\[\\\]\^_`abcdefgh].*|10\-ssh\-fi[ !"#\$%'\(\)\*\+,\-\./0123456789:;=\?@ABCDEFGHIJKLMNOPQRSTUVWXYZ\[\\\]\^_`abcdefghijklmno].*|10\-ssh\-fip[ !"#\$%'\(\)\*\+,\-\./0123456789:;=\?@ABCDEFGHIJKLMNOPQRSTUVWXYZ\[\\\]\^_`abcdefghijklmnopqr].*|10\-ssh\-fips[ !"#\$%'\(\)\*\+,\-].*|10\-ssh\-fips\.[ !"#\$%'\(\)\*\+,\-\./0123456789:;=\?@ABCDEFGHIJKLMNOPQRSTUVWXYZ\[\\\]\^_`ab].*|10\-ssh\-fips\.c[ !"#\$%'\(\)\*\+,\-\./0123456789:;=\?@ABCDEFGHIJKLMNOPQRSTUVWXYZ\[\\\]\^_`abcdefghijklmn].*|10\-ssh\-fips\.co[ !"#\$%'\(\)\*\+,\-\./0123456789:;=\?@ABCDEFGHIJKLMNOPQRSTUVWXYZ\[\\\]\^_`abcdefghijklm].*|10\-ssh\-fips\.con[ !"#\$%'\(\)\*\+,\-\./0123456789:;=\?@ABCDEFGHIJKLMNOPQRSTUVWXYZ\[\\\]\^_`abcde].*|10\-ssh\-fips\.conf|1|10|10\-|10\-s|10\-ss|10\-ssh|10\-ssh\-|10\-ssh\-f|10\-ssh\-fi|10\-ssh\-fip|10\-ssh\-fips|10\-ssh\-fips\.|10\-ssh\-fips\.c|10\-ssh\-fips\.co|10\-ssh\-fips\.con)$</independent:filename>
+          <independent:pattern operation="pattern match">^\s*(?i:MACs)(?:\s*=\s*|\s+)(?!(?:hmac-sha2-256-etm@openssh\.com,hmac-sha2-512-etm@openssh\.com,hmac-sha2-256,hmac-sha2-512|hmac-sha2-512-etm@openssh\.com,hmac-sha2-256-etm@openssh\.com,hmac-sha2-512,hmac-sha2-256)\s*$)\S.*$|^\s*(?i:MACs)\s*$</independent:pattern>
+          <independent:instance datatype="int" operation="greater than or equal">1</independent:instance>
+        </independent:textfilecontent54_object>
+        <independent:textfilecontent54_object xmlns:independent="http://oval.mitre.org/XMLSchema/oval-definitions-5#independent" id="oval:org.OpenSsl:obj:31" version="1">
+          <independent:filepath>/etc/ssh/ssh_config</independent:filepath>
+          <independent:pattern operation="pattern match">^\s*(?i:RequiredRSASize)(?:\s*=\s*|\s+)(?!(?:2048)\s*$)\S.*$|^\s*(?i:RequiredRSASize)\s*$</independent:pattern>
+          <independent:instance datatype="int" operation="greater than or equal">1</independent:instance>
+        </independent:textfilecontent54_object>
+        <independent:textfilecontent54_object xmlns:independent="http://oval.mitre.org/XMLSchema/oval-definitions-5#independent" id="oval:org.OpenSsl:obj:32" version="1">
+          <independent:path>/etc/ssh/ssh_config.d</independent:path>
+          <independent:filename operation="pattern match">^([ !"#\$%'\(\)\*\+,\-\./0].*|1[ !"#\$%'\(\)\*\+,\-\./].*|10[ !"#\$%'\(\)\*\+,].*|10\-[ !"#\$%'\(\)\*\+,\-\./0123456789:;=\?@ABCDEFGHIJKLMNOPQRSTUVWXYZ\[\\\]\^_`abcdefghijklmnopqr].*|10\-s[ !"#\$%'\(\)\*\+,\-\./0123456789:;=\?@ABCDEFGHIJKLMNOPQRSTUVWXYZ\[\\\]\^_`abcdefghijklmnopqr].*|10\-ss[ !"#\$%'\(\)\*\+,\-\./0123456789:;=\?@ABCDEFGHIJKLMNOPQRSTUVWXYZ\[\\\]\^_`abcdefg].*|10\-ssh[ !"#\$%'\(\)\*\+,].*|10\-ssh\-[ !"#\$%'\(\)\*\+,\-\./0123456789:;=\?@ABCDEFGHIJKLMNOPQRSTUVWXYZ\[\\\]\^_`abcde].*|10\-ssh\-f[ !"#\$%'\(\)\*\+,\-\./0123456789:;=\?@ABCDEFGHIJKLMNOPQRSTUVWXYZ\[\\\]\^_`abcdefgh].*|10\-ssh\-fi[ !"#\$%'\(\)\*\+,\-\./0123456789:;=\?@ABCDEFGHIJKLMNOPQRSTUVWXYZ\[\\\]\^_`abcdefghijklmno].*|10\-ssh\-fip[ !"#\$%'\(\)\*\+,\-\./0123456789:;=\?@ABCDEFGHIJKLMNOPQRSTUVWXYZ\[\\\]\^_`abcdefghijklmnopqr].*|10\-ssh\-fips[ !"#\$%'\(\)\*\+,\-].*|10\-ssh\-fips\.[ !"#\$%'\(\)\*\+,\-\./0123456789:;=\?@ABCDEFGHIJKLMNOPQRSTUVWXYZ\[\\\]\^_`ab].*|10\-ssh\-fips\.c[ !"#\$%'\(\)\*\+,\-\./0123456789:;=\?@ABCDEFGHIJKLMNOPQRSTUVWXYZ\[\\\]\^_`abcdefghijklmn].*|10\-ssh\-fips\.co[ !"#\$%'\(\)\*\+,\-\./0123456789:;=\?@ABCDEFGHIJKLMNOPQRSTUVWXYZ\[\\\]\^_`abcdefghijklm].*|10\-ssh\-fips\.con[ !"#\$%'\(\)\*\+,\-\./0123456789:;=\?@ABCDEFGHIJKLMNOPQRSTUVWXYZ\[\\\]\^_`abcde].*|10\-ssh\-fips\.conf|1|10|10\-|10\-s|10\-ss|10\-ssh|10\-ssh\-|10\-ssh\-f|10\-ssh\-fi|10\-ssh\-fip|10\-ssh\-fips|10\-ssh\-fips\.|10\-ssh\-fips\.c|10\-ssh\-fips\.co|10\-ssh\-fips\.con)$</independent:filename>
+          <independent:pattern operation="pattern match">^\s*(?i:RequiredRSASize)(?:\s*=\s*|\s+)(?!(?:2048)\s*$)\S.*$|^\s*(?i:RequiredRSASize)\s*$</independent:pattern>
+          <independent:instance datatype="int" operation="greater than or equal">1</independent:instance>
+        </independent:textfilecontent54_object>
+        <independent:textfilecontent54_object xmlns:independent="http://oval.mitre.org/XMLSchema/oval-definitions-5#independent" id="oval:org.OpenSsl:obj:33" version="1">
+          <independent:filepath>/etc/ssh/sshd_config</independent:filepath>
+          <independent:pattern operation="pattern match">^\s*(?i:Ciphers)(?:\s*=\s*|\s+)(?!(?:aes128-gcm@openssh\.com,aes256-gcm@openssh\.com,aes256-ctr,aes192-ctr,aes128-ctr)\s*$)\S.*$|^\s*(?i:Ciphers)\s*$</independent:pattern>
+          <independent:instance datatype="int" operation="greater than or equal">1</independent:instance>
+        </independent:textfilecontent54_object>
+        <independent:textfilecontent54_object xmlns:independent="http://oval.mitre.org/XMLSchema/oval-definitions-5#independent" id="oval:org.OpenSsl:obj:34" version="1">
+          <independent:path>/etc/ssh/sshd_config.d</independent:path>
+          <independent:filename operation="pattern match">^([ !"#\$%'\(\)\*\+,\-\./0].*|1[ !"#\$%'\(\)\*\+,\-\./].*|10[ !"#\$%'\(\)\*\+,].*|10\-[ !"#\$%'\(\)\*\+,\-\./0123456789:;=\?@ABCDEFGHIJKLMNOPQRSTUVWXYZ\[\\\]\^_`abcdefghijklmnopqr].*|10\-s[ !"#\$%'\(\)\*\+,\-\./0123456789:;=\?@ABCDEFGHIJKLMNOPQRSTUVWXYZ\[\\\]\^_`abcdefghijklmnopqr].*|10\-ss[ !"#\$%'\(\)\*\+,\-\./0123456789:;=\?@ABCDEFGHIJKLMNOPQRSTUVWXYZ\[\\\]\^_`abcdefg].*|10\-ssh[ !"#\$%'\(\)\*\+,\-\./0123456789:;=\?@ABCDEFGHIJKLMNOPQRSTUVWXYZ\[\\\]\^_`abc].*|10\-sshd[ !"#\$%'\(\)\*\+,].*|10\-sshd\-[ !"#\$%'\(\)\*\+,\-\./0123456789:;=\?@ABCDEFGHIJKLMNOPQRSTUVWXYZ\[\\\]\^_`abcde].*|10\-sshd\-f[ !"#\$%'\(\)\*\+,\-\./0123456789:;=\?@ABCDEFGHIJKLMNOPQRSTUVWXYZ\[\\\]\^_`abcdefgh].*|10\-sshd\-fi[ !"#\$%'\(\)\*\+,\-\./0123456789:;=\?@ABCDEFGHIJKLMNOPQRSTUVWXYZ\[\\\]\^_`abcdefghijklmno].*|10\-sshd\-fip[ !"#\$%'\(\)\*\+,\-\./0123456789:;=\?@ABCDEFGHIJKLMNOPQRSTUVWXYZ\[\\\]\^_`abcdefghijklmnopqr].*|10\-sshd\-fips[ !"#\$%'\(\)\*\+,\-].*|10\-sshd\-fips\.[ !"#\$%'\(\)\*\+,\-\./0123456789:;=\?@ABCDEFGHIJKLMNOPQRSTUVWXYZ\[\\\]\^_`ab].*|10\-sshd\-fips\.c[ !"#\$%'\(\)\*\+,\-\./0123456789:;=\?@ABCDEFGHIJKLMNOPQRSTUVWXYZ\[\\\]\^_`abcdefghijklmn].*|10\-sshd\-fips\.co[ !"#\$%'\(\)\*\+,\-\./0123456789:;=\?@ABCDEFGHIJKLMNOPQRSTUVWXYZ\[\\\]\^_`abcdefghijklm].*|10\-sshd\-fips\.con[ !"#\$%'\(\)\*\+,\-\./0123456789:;=\?@ABCDEFGHIJKLMNOPQRSTUVWXYZ\[\\\]\^_`abcde].*|10\-sshd\-fips\.conf|1|10|10\-|10\-s|10\-ss|10\-ssh|10\-sshd|10\-sshd\-|10\-sshd\-f|10\-sshd\-fi|10\-sshd\-fip|10\-sshd\-fips|10\-sshd\-fips\.|10\-sshd\-fips\.c|10\-sshd\-fips\.co|10\-sshd\-fips\.con)$</independent:filename>
+          <independent:pattern operation="pattern match">^\s*(?i:Ciphers)(?:\s*=\s*|\s+)(?!(?:aes128-gcm@openssh\.com,aes256-gcm@openssh\.com,aes256-ctr,aes192-ctr,aes128-ctr)\s*$)\S.*$|^\s*(?i:Ciphers)\s*$</independent:pattern>
+          <independent:instance datatype="int" operation="greater than or equal">1</independent:instance>
+        </independent:textfilecontent54_object>
+        <independent:textfilecontent54_object xmlns:independent="http://oval.mitre.org/XMLSchema/oval-definitions-5#independent" id="oval:org.OpenSsl:obj:35" version="1">
+          <independent:filepath>/etc/ssh/sshd_config</independent:filepath>
+          <independent:pattern operation="pattern match">^\s*(?i:KexAlgorithms)(?:\s*=\s*|\s+)(?!(?:ecdh-sha2-nistp256,ecdh-sha2-nistp384)\s*$)\S.*$|^\s*(?i:KexAlgorithms)\s*$</independent:pattern>
+          <independent:instance datatype="int" operation="greater than or equal">1</independent:instance>
+        </independent:textfilecontent54_object>
+        <independent:textfilecontent54_object xmlns:independent="http://oval.mitre.org/XMLSchema/oval-definitions-5#independent" id="oval:org.OpenSsl:obj:36" version="1">
+          <independent:path>/etc/ssh/sshd_config.d</independent:path>
+          <independent:filename operation="pattern match">^([ !"#\$%'\(\)\*\+,\-\./0].*|1[ !"#\$%'\(\)\*\+,\-\./].*|10[ !"#\$%'\(\)\*\+,].*|10\-[ !"#\$%'\(\)\*\+,\-\./0123456789:;=\?@ABCDEFGHIJKLMNOPQRSTUVWXYZ\[\\\]\^_`abcdefghijklmnopqr].*|10\-s[ !"#\$%'\(\)\*\+,\-\./0123456789:;=\?@ABCDEFGHIJKLMNOPQRSTUVWXYZ\[\\\]\^_`abcdefghijklmnopqr].*|10\-ss[ !"#\$%'\(\)\*\+,\-\./0123456789:;=\?@ABCDEFGHIJKLMNOPQRSTUVWXYZ\[\\\]\^_`abcdefg].*|10\-ssh[ !"#\$%'\(\)\*\+,\-\./0123456789:;=\?@ABCDEFGHIJKLMNOPQRSTUVWXYZ\[\\\]\^_`abc].*|10\-sshd[ !"#\$%'\(\)\*\+,].*|10\-sshd\-[ !"#\$%'\(\)\*\+,\-\./0123456789:;=\?@ABCDEFGHIJKLMNOPQRSTUVWXYZ\[\\\]\^_`abcde].*|10\-sshd\-f[ !"#\$%'\(\)\*\+,\-\./0123456789:;=\?@ABCDEFGHIJKLMNOPQRSTUVWXYZ\[\\\]\^_`abcdefgh].*|10\-sshd\-fi[ !"#\$%'\(\)\*\+,\-\./0123456789:;=\?@ABCDEFGHIJKLMNOPQRSTUVWXYZ\[\\\]\^_`abcdefghijklmno].*|10\-sshd\-fip[ !"#\$%'\(\)\*\+,\-\./0123456789:;=\?@ABCDEFGHIJKLMNOPQRSTUVWXYZ\[\\\]\^_`abcdefghijklmnopqr].*|10\-sshd\-fips[ !"#\$%'\(\)\*\+,\-].*|10\-sshd\-fips\.[ !"#\$%'\(\)\*\+,\-\./0123456789:;=\?@ABCDEFGHIJKLMNOPQRSTUVWXYZ\[\\\]\^_`ab].*|10\-sshd\-fips\.c[ !"#\$%'\(\)\*\+,\-\./0123456789:;=\?@ABCDEFGHIJKLMNOPQRSTUVWXYZ\[\\\]\^_`abcdefghijklmn].*|10\-sshd\-fips\.co[ !"#\$%'\(\)\*\+,\-\./0123456789:;=\?@ABCDEFGHIJKLMNOPQRSTUVWXYZ\[\\\]\^_`abcdefghijklm].*|10\-sshd\-fips\.con[ !"#\$%'\(\)\*\+,\-\./0123456789:;=\?@ABCDEFGHIJKLMNOPQRSTUVWXYZ\[\\\]\^_`abcde].*|10\-sshd\-fips\.conf|1|10|10\-|10\-s|10\-ss|10\-ssh|10\-sshd|10\-sshd\-|10\-sshd\-f|10\-sshd\-fi|10\-sshd\-fip|10\-sshd\-fips|10\-sshd\-fips\.|10\-sshd\-fips\.c|10\-sshd\-fips\.co|10\-sshd\-fips\.con)$</independent:filename>
+          <independent:pattern operation="pattern match">^\s*(?i:KexAlgorithms)(?:\s*=\s*|\s+)(?!(?:ecdh-sha2-nistp256,ecdh-sha2-nistp384)\s*$)\S.*$|^\s*(?i:KexAlgorithms)\s*$</independent:pattern>
+          <independent:instance datatype="int" operation="greater than or equal">1</independent:instance>
+        </independent:textfilecontent54_object>
+        <independent:textfilecontent54_object xmlns:independent="http://oval.mitre.org/XMLSchema/oval-definitions-5#independent" id="oval:org.OpenSsl:obj:37" version="1">
+          <independent:filepath>/etc/ssh/sshd_config</independent:filepath>
+          <independent:pattern operation="pattern match">^\s*(?i:MACs)(?:\s*=\s*|\s+)(?!(?:hmac-sha2-256-etm@openssh\.com,hmac-sha2-512-etm@openssh\.com,hmac-sha2-256,hmac-sha2-512)\s*$)\S.*$|^\s*(?i:MACs)\s*$</independent:pattern>
+          <independent:instance datatype="int" operation="greater than or equal">1</independent:instance>
+        </independent:textfilecontent54_object>
+        <independent:textfilecontent54_object xmlns:independent="http://oval.mitre.org/XMLSchema/oval-definitions-5#independent" id="oval:org.OpenSsl:obj:38" version="1">
+          <independent:path>/etc/ssh/sshd_config.d</independent:path>
+          <independent:filename operation="pattern match">^([ !"#\$%'\(\)\*\+,\-\./0].*|1[ !"#\$%'\(\)\*\+,\-\./].*|10[ !"#\$%'\(\)\*\+,].*|10\-[ !"#\$%'\(\)\*\+,\-\./0123456789:;=\?@ABCDEFGHIJKLMNOPQRSTUVWXYZ\[\\\]\^_`abcdefghijklmnopqr].*|10\-s[ !"#\$%'\(\)\*\+,\-\./0123456789:;=\?@ABCDEFGHIJKLMNOPQRSTUVWXYZ\[\\\]\^_`abcdefghijklmnopqr].*|10\-ss[ !"#\$%'\(\)\*\+,\-\./0123456789:;=\?@ABCDEFGHIJKLMNOPQRSTUVWXYZ\[\\\]\^_`abcdefg].*|10\-ssh[ !"#\$%'\(\)\*\+,\-\./0123456789:;=\?@ABCDEFGHIJKLMNOPQRSTUVWXYZ\[\\\]\^_`abc].*|10\-sshd[ !"#\$%'\(\)\*\+,].*|10\-sshd\-[ !"#\$%'\(\)\*\+,\-\./0123456789:;=\?@ABCDEFGHIJKLMNOPQRSTUVWXYZ\[\\\]\^_`abcde].*|10\-sshd\-f[ !"#\$%'\(\)\*\+,\-\./0123456789:;=\?@ABCDEFGHIJKLMNOPQRSTUVWXYZ\[\\\]\^_`abcdefgh].*|10\-sshd\-fi[ !"#\$%'\(\)\*\+,\-\./0123456789:;=\?@ABCDEFGHIJKLMNOPQRSTUVWXYZ\[\\\]\^_`abcdefghijklmno].*|10\-sshd\-fip[ !"#\$%'\(\)\*\+,\-\./0123456789:;=\?@ABCDEFGHIJKLMNOPQRSTUVWXYZ\[\\\]\^_`abcdefghijklmnopqr].*|10\-sshd\-fips[ !"#\$%'\(\)\*\+,\-].*|10\-sshd\-fips\.[ !"#\$%'\(\)\*\+,\-\./0123456789:;=\?@ABCDEFGHIJKLMNOPQRSTUVWXYZ\[\\\]\^_`ab].*|10\-sshd\-fips\.c[ !"#\$%'\(\)\*\+,\-\./0123456789:;=\?@ABCDEFGHIJKLMNOPQRSTUVWXYZ\[\\\]\^_`abcdefghijklmn].*|10\-sshd\-fips\.co[ !"#\$%'\(\)\*\+,\-\./0123456789:;=\?@ABCDEFGHIJKLMNOPQRSTUVWXYZ\[\\\]\^_`abcdefghijklm].*|10\-sshd\-fips\.con[ !"#\$%'\(\)\*\+,\-\./0123456789:;=\?@ABCDEFGHIJKLMNOPQRSTUVWXYZ\[\\\]\^_`abcde].*|10\-sshd\-fips\.conf|1|10|10\-|10\-s|10\-ss|10\-ssh|10\-sshd|10\-sshd\-|10\-sshd\-f|10\-sshd\-fi|10\-sshd\-fip|10\-sshd\-fips|10\-sshd\-fips\.|10\-sshd\-fips\.c|10\-sshd\-fips\.co|10\-sshd\-fips\.con)$</independent:filename>
+          <independent:pattern operation="pattern match">^\s*(?i:MACs)(?:\s*=\s*|\s+)(?!(?:hmac-sha2-256-etm@openssh\.com,hmac-sha2-512-etm@openssh\.com,hmac-sha2-256,hmac-sha2-512)\s*$)\S.*$|^\s*(?i:MACs)\s*$</independent:pattern>
+          <independent:instance datatype="int" operation="greater than or equal">1</independent:instance>
+        </independent:textfilecontent54_object>
+        <independent:textfilecontent54_object xmlns:independent="http://oval.mitre.org/XMLSchema/oval-definitions-5#independent" id="oval:org.OpenSsl:obj:39" version="1">
+          <independent:filepath>/etc/ssh/sshd_config</independent:filepath>
+          <independent:pattern operation="pattern match">^\s*(?i:RequiredRSASize)(?:\s*=\s*|\s+)(?!(?:2048)\s*$)\S.*$|^\s*(?i:RequiredRSASize)\s*$</independent:pattern>
+          <independent:instance datatype="int" operation="greater than or equal">1</independent:instance>
+        </independent:textfilecontent54_object>
+        <independent:textfilecontent54_object xmlns:independent="http://oval.mitre.org/XMLSchema/oval-definitions-5#independent" id="oval:org.OpenSsl:obj:40" version="1">
+          <independent:path>/etc/ssh/sshd_config.d</independent:path>
+          <independent:filename operation="pattern match">^([ !"#\$%'\(\)\*\+,\-\./0].*|1[ !"#\$%'\(\)\*\+,\-\./].*|10[ !"#\$%'\(\)\*\+,].*|10\-[ !"#\$%'\(\)\*\+,\-\./0123456789:;=\?@ABCDEFGHIJKLMNOPQRSTUVWXYZ\[\\\]\^_`abcdefghijklmnopqr].*|10\-s[ !"#\$%'\(\)\*\+,\-\./0123456789:;=\?@ABCDEFGHIJKLMNOPQRSTUVWXYZ\[\\\]\^_`abcdefghijklmnopqr].*|10\-ss[ !"#\$%'\(\)\*\+,\-\./0123456789:;=\?@ABCDEFGHIJKLMNOPQRSTUVWXYZ\[\\\]\^_`abcdefg].*|10\-ssh[ !"#\$%'\(\)\*\+,\-\./0123456789:;=\?@ABCDEFGHIJKLMNOPQRSTUVWXYZ\[\\\]\^_`abc].*|10\-sshd[ !"#\$%'\(\)\*\+,].*|10\-sshd\-[ !"#\$%'\(\)\*\+,\-\./0123456789:;=\?@ABCDEFGHIJKLMNOPQRSTUVWXYZ\[\\\]\^_`abcde].*|10\-sshd\-f[ !"#\$%'\(\)\*\+,\-\./0123456789:;=\?@ABCDEFGHIJKLMNOPQRSTUVWXYZ\[\\\]\^_`abcdefgh].*|10\-sshd\-fi[ !"#\$%'\(\)\*\+,\-\./0123456789:;=\?@ABCDEFGHIJKLMNOPQRSTUVWXYZ\[\\\]\^_`abcdefghijklmno].*|10\-sshd\-fip[ !"#\$%'\(\)\*\+,\-\./0123456789:;=\?@ABCDEFGHIJKLMNOPQRSTUVWXYZ\[\\\]\^_`abcdefghijklmnopqr].*|10\-sshd\-fips[ !"#\$%'\(\)\*\+,\-].*|10\-sshd\-fips\.[ !"#\$%'\(\)\*\+,\-\./0123456789:;=\?@ABCDEFGHIJKLMNOPQRSTUVWXYZ\[\\\]\^_`ab].*|10\-sshd\-fips\.c[ !"#\$%'\(\)\*\+,\-\./0123456789:;=\?@ABCDEFGHIJKLMNOPQRSTUVWXYZ\[\\\]\^_`abcdefghijklmn].*|10\-sshd\-fips\.co[ !"#\$%'\(\)\*\+,\-\./0123456789:;=\?@ABCDEFGHIJKLMNOPQRSTUVWXYZ\[\\\]\^_`abcdefghijklm].*|10\-sshd\-fips\.con[ !"#\$%'\(\)\*\+,\-\./0123456789:;=\?@ABCDEFGHIJKLMNOPQRSTUVWXYZ\[\\\]\^_`abcde].*|10\-sshd\-fips\.conf|1|10|10\-|10\-s|10\-ss|10\-ssh|10\-sshd|10\-sshd\-|10\-sshd\-f|10\-sshd\-fi|10\-sshd\-fip|10\-sshd\-fips|10\-sshd\-fips\.|10\-sshd\-fips\.c|10\-sshd\-fips\.co|10\-sshd\-fips\.con)$</independent:filename>
+          <independent:pattern operation="pattern match">^\s*(?i:RequiredRSASize)(?:\s*=\s*|\s+)(?!(?:2048)\s*$)\S.*$|^\s*(?i:RequiredRSASize)\s*$</independent:pattern>
+          <independent:instance datatype="int" operation="greater than or equal">1</independent:instance>
+        </independent:textfilecontent54_object>
+        <independent:textfilecontent54_object xmlns:independent="http://oval.mitre.org/XMLSchema/oval-definitions-5#independent" id="oval:org.OpenSsl:obj:41" version="1">
+          <independent:filepath>/etc/ssh/sshd_config</independent:filepath>
+          <independent:pattern operation="pattern match">^\s*(?i:HostKeyAlgorithms)(?:\s*=\s*|\s+)(?!(?:ecdsa-sha2-nistp256-cert-v01@openssh\.com,ecdsa-sha2-nistp384-cert-v01@openssh\.com,sk-ecdsa-sha2-nistp256-cert-v01@openssh\.com,rsa-sha2-512-cert-v01@openssh\.com,rsa-sha2-256-cert-v01@openssh\.com,ecdsa-sha2-nistp256,ecdsa-sha2-nistp384,sk-ecdsa-sha2-nistp256@openssh\.com,rsa-sha2-512,rsa-sha2-256)\s*$)\S.*$|^\s*(?i:HostKeyAlgorithms)\s*$</independent:pattern>
+          <independent:instance datatype="int" operation="greater than or equal">1</independent:instance>
+        </independent:textfilecontent54_object>
+        <independent:textfilecontent54_object xmlns:independent="http://oval.mitre.org/XMLSchema/oval-definitions-5#independent" id="oval:org.OpenSsl:obj:42" version="1">
+          <independent:path>/etc/ssh/sshd_config.d</independent:path>
+          <independent:filename operation="pattern match">^([ !"#\$%'\(\)\*\+,\-\./0].*|1[ !"#\$%'\(\)\*\+,\-\./].*|10[ !"#\$%'\(\)\*\+,].*|10\-[ !"#\$%'\(\)\*\+,\-\./0123456789:;=\?@ABCDEFGHIJKLMNOPQRSTUVWXYZ\[\\\]\^_`abcdefghijklmnopqr].*|10\-s[ !"#\$%'\(\)\*\+,\-\./0123456789:;=\?@ABCDEFGHIJKLMNOPQRSTUVWXYZ\[\\\]\^_`abcdefghijklmnopqr].*|10\-ss[ !"#\$%'\(\)\*\+,\-\./0123456789:;=\?@ABCDEFGHIJKLMNOPQRSTUVWXYZ\[\\\]\^_`abcdefg].*|10\-ssh[ !"#\$%'\(\)\*\+,\-\./0123456789:;=\?@ABCDEFGHIJKLMNOPQRSTUVWXYZ\[\\\]\^_`abc].*|10\-sshd[ !"#\$%'\(\)\*\+,].*|10\-sshd\-[ !"#\$%'\(\)\*\+,\-\./0123456789:;=\?@ABCDEFGHIJKLMNOPQRSTUVWXYZ\[\\\]\^_`abcde].*|10\-sshd\-f[ !"#\$%'\(\)\*\+,\-\./0123456789:;=\?@ABCDEFGHIJKLMNOPQRSTUVWXYZ\[\\\]\^_`abcdefgh].*|10\-sshd\-fi[ !"#\$%'\(\)\*\+,\-\./0123456789:;=\?@ABCDEFGHIJKLMNOPQRSTUVWXYZ\[\\\]\^_`abcdefghijklmno].*|10\-sshd\-fip[ !"#\$%'\(\)\*\+,\-\./0123456789:;=\?@ABCDEFGHIJKLMNOPQRSTUVWXYZ\[\\\]\^_`abcdefghijklmnopqr].*|10\-sshd\-fips[ !"#\$%'\(\)\*\+,\-].*|10\-sshd\-fips\.[ !"#\$%'\(\)\*\+,\-\./0123456789:;=\?@ABCDEFGHIJKLMNOPQRSTUVWXYZ\[\\\]\^_`ab].*|10\-sshd\-fips\.c[ !"#\$%'\(\)\*\+,\-\./0123456789:;=\?@ABCDEFGHIJKLMNOPQRSTUVWXYZ\[\\\]\^_`abcdefghijklmn].*|10\-sshd\-fips\.co[ !"#\$%'\(\)\*\+,\-\./0123456789:;=\?@ABCDEFGHIJKLMNOPQRSTUVWXYZ\[\\\]\^_`abcdefghijklm].*|10\-sshd\-fips\.con[ !"#\$%'\(\)\*\+,\-\./0123456789:;=\?@ABCDEFGHIJKLMNOPQRSTUVWXYZ\[\\\]\^_`abcde].*|10\-sshd\-fips\.conf|1|10|10\-|10\-s|10\-ss|10\-ssh|10\-sshd|10\-sshd\-|10\-sshd\-f|10\-sshd\-fi|10\-sshd\-fip|10\-sshd\-fips|10\-sshd\-fips\.|10\-sshd\-fips\.c|10\-sshd\-fips\.co|10\-sshd\-fips\.con)$</independent:filename>
+          <independent:pattern operation="pattern match">^\s*(?i:HostKeyAlgorithms)(?:\s*=\s*|\s+)(?!(?:ecdsa-sha2-nistp256-cert-v01@openssh\.com,ecdsa-sha2-nistp384-cert-v01@openssh\.com,sk-ecdsa-sha2-nistp256-cert-v01@openssh\.com,rsa-sha2-512-cert-v01@openssh\.com,rsa-sha2-256-cert-v01@openssh\.com,ecdsa-sha2-nistp256,ecdsa-sha2-nistp384,sk-ecdsa-sha2-nistp256@openssh\.com,rsa-sha2-512,rsa-sha2-256)\s*$)\S.*$|^\s*(?i:HostKeyAlgorithms)\s*$</independent:pattern>
+          <independent:instance datatype="int" operation="greater than or equal">1</independent:instance>
+        </independent:textfilecontent54_object>
+        <independent:textfilecontent54_object xmlns:independent="http://oval.mitre.org/XMLSchema/oval-definitions-5#independent" id="oval:org.OpenSsl:obj:43" version="1">
+          <independent:filepath>/etc/ssh/sshd_config</independent:filepath>
+          <independent:pattern operation="pattern match">^\s*(?i:CASignatureAlgorithms)(?:\s*=\s*|\s+)(?!(?:ecdsa-sha2-nistp256,ecdsa-sha2-nistp384,sk-ecdsa-sha2-nistp256@openssh\.com,rsa-sha2-512,rsa-sha2-256)\s*$)\S.*$|^\s*(?i:CASignatureAlgorithms)\s*$</independent:pattern>
+          <independent:instance datatype="int" operation="greater than or equal">1</independent:instance>
+        </independent:textfilecontent54_object>
+        <independent:textfilecontent54_object xmlns:independent="http://oval.mitre.org/XMLSchema/oval-definitions-5#independent" id="oval:org.OpenSsl:obj:44" version="1">
+          <independent:path>/etc/ssh/sshd_config.d</independent:path>
+          <independent:filename operation="pattern match">^([ !"#\$%'\(\)\*\+,\-\./0].*|1[ !"#\$%'\(\)\*\+,\-\./].*|10[ !"#\$%'\(\)\*\+,].*|10\-[ !"#\$%'\(\)\*\+,\-\./0123456789:;=\?@ABCDEFGHIJKLMNOPQRSTUVWXYZ\[\\\]\^_`abcdefghijklmnopqr].*|10\-s[ !"#\$%'\(\)\*\+,\-\./0123456789:;=\?@ABCDEFGHIJKLMNOPQRSTUVWXYZ\[\\\]\^_`abcdefghijklmnopqr].*|10\-ss[ !"#\$%'\(\)\*\+,\-\./0123456789:;=\?@ABCDEFGHIJKLMNOPQRSTUVWXYZ\[\\\]\^_`abcdefg].*|10\-ssh[ !"#\$%'\(\)\*\+,\-\./0123456789:;=\?@ABCDEFGHIJKLMNOPQRSTUVWXYZ\[\\\]\^_`abc].*|10\-sshd[ !"#\$%'\(\)\*\+,].*|10\-sshd\-[ !"#\$%'\(\)\*\+,\-\./0123456789:;=\?@ABCDEFGHIJKLMNOPQRSTUVWXYZ\[\\\]\^_`abcde].*|10\-sshd\-f[ !"#\$%'\(\)\*\+,\-\./0123456789:;=\?@ABCDEFGHIJKLMNOPQRSTUVWXYZ\[\\\]\^_`abcdefgh].*|10\-sshd\-fi[ !"#\$%'\(\)\*\+,\-\./0123456789:;=\?@ABCDEFGHIJKLMNOPQRSTUVWXYZ\[\\\]\^_`abcdefghijklmno].*|10\-sshd\-fip[ !"#\$%'\(\)\*\+,\-\./0123456789:;=\?@ABCDEFGHIJKLMNOPQRSTUVWXYZ\[\\\]\^_`abcdefghijklmnopqr].*|10\-sshd\-fips[ !"#\$%'\(\)\*\+,\-].*|10\-sshd\-fips\.[ !"#\$%'\(\)\*\+,\-\./0123456789:;=\?@ABCDEFGHIJKLMNOPQRSTUVWXYZ\[\\\]\^_`ab].*|10\-sshd\-fips\.c[ !"#\$%'\(\)\*\+,\-\./0123456789:;=\?@ABCDEFGHIJKLMNOPQRSTUVWXYZ\[\\\]\^_`abcdefghijklmn].*|10\-sshd\-fips\.co[ !"#\$%'\(\)\*\+,\-\./0123456789:;=\?@ABCDEFGHIJKLMNOPQRSTUVWXYZ\[\\\]\^_`abcdefghijklm].*|10\-sshd\-fips\.con[ !"#\$%'\(\)\*\+,\-\./0123456789:;=\?@ABCDEFGHIJKLMNOPQRSTUVWXYZ\[\\\]\^_`abcde].*|10\-sshd\-fips\.conf|1|10|10\-|10\-s|10\-ss|10\-ssh|10\-sshd|10\-sshd\-|10\-sshd\-f|10\-sshd\-fi|10\-sshd\-fip|10\-sshd\-fips|10\-sshd\-fips\.|10\-sshd\-fips\.c|10\-sshd\-fips\.co|10\-sshd\-fips\.con)$</independent:filename>
+          <independent:pattern operation="pattern match">^\s*(?i:CASignatureAlgorithms)(?:\s*=\s*|\s+)(?!(?:ecdsa-sha2-nistp256,ecdsa-sha2-nistp384,sk-ecdsa-sha2-nistp256@openssh\.com,rsa-sha2-512,rsa-sha2-256)\s*$)\S.*$|^\s*(?i:CASignatureAlgorithms)\s*$</independent:pattern>
+          <independent:instance datatype="int" operation="greater than or equal">1</independent:instance>
+        </independent:textfilecontent54_object>
+        <independent:textfilecontent54_object xmlns:independent="http://oval.mitre.org/XMLSchema/oval-definitions-5#independent" id="oval:org.OpenSsl:obj:45" version="1">
+          <independent:filepath>/etc/ssh/sshd_config</independent:filepath>
+          <independent:pattern operation="pattern match">^\s*(?i:HostBasedAcceptedAlgorithms)(?:\s*=\s*|\s+)(?!(?:ecdsa-sha2-nistp256-cert-v01@openssh\.com,ecdsa-sha2-nistp384-cert-v01@openssh\.com,sk-ecdsa-sha2-nistp256-cert-v01@openssh\.com,rsa-sha2-512-cert-v01@openssh\.com,rsa-sha2-256-cert-v01@openssh\.com,ecdsa-sha2-nistp256,ecdsa-sha2-nistp384,sk-ecdsa-sha2-nistp256@openssh\.com,rsa-sha2-512,rsa-sha2-256)\s*$)\S.*$|^\s*(?i:HostBasedAcceptedAlgorithms)\s*$</independent:pattern>
+          <independent:instance datatype="int" operation="greater than or equal">1</independent:instance>
+        </independent:textfilecontent54_object>
+        <independent:textfilecontent54_object xmlns:independent="http://oval.mitre.org/XMLSchema/oval-definitions-5#independent" id="oval:org.OpenSsl:obj:46" version="1">
+          <independent:path>/etc/ssh/sshd_config.d</independent:path>
+          <independent:filename operation="pattern match">^([ !"#\$%'\(\)\*\+,\-\./0].*|1[ !"#\$%'\(\)\*\+,\-\./].*|10[ !"#\$%'\(\)\*\+,].*|10\-[ !"#\$%'\(\)\*\+,\-\./0123456789:;=\?@ABCDEFGHIJKLMNOPQRSTUVWXYZ\[\\\]\^_`abcdefghijklmnopqr].*|10\-s[ !"#\$%'\(\)\*\+,\-\./0123456789:;=\?@ABCDEFGHIJKLMNOPQRSTUVWXYZ\[\\\]\^_`abcdefghijklmnopqr].*|10\-ss[ !"#\$%'\(\)\*\+,\-\./0123456789:;=\?@ABCDEFGHIJKLMNOPQRSTUVWXYZ\[\\\]\^_`abcdefg].*|10\-ssh[ !"#\$%'\(\)\*\+,\-\./0123456789:;=\?@ABCDEFGHIJKLMNOPQRSTUVWXYZ\[\\\]\^_`abc].*|10\-sshd[ !"#\$%'\(\)\*\+,].*|10\-sshd\-[ !"#\$%'\(\)\*\+,\-\./0123456789:;=\?@ABCDEFGHIJKLMNOPQRSTUVWXYZ\[\\\]\^_`abcde].*|10\-sshd\-f[ !"#\$%'\(\)\*\+,\-\./0123456789:;=\?@ABCDEFGHIJKLMNOPQRSTUVWXYZ\[\\\]\^_`abcdefgh].*|10\-sshd\-fi[ !"#\$%'\(\)\*\+,\-\./0123456789:;=\?@ABCDEFGHIJKLMNOPQRSTUVWXYZ\[\\\]\^_`abcdefghijklmno].*|10\-sshd\-fip[ !"#\$%'\(\)\*\+,\-\./0123456789:;=\?@ABCDEFGHIJKLMNOPQRSTUVWXYZ\[\\\]\^_`abcdefghijklmnopqr].*|10\-sshd\-fips[ !"#\$%'\(\)\*\+,\-].*|10\-sshd\-fips\.[ !"#\$%'\(\)\*\+,\-\./0123456789:;=\?@ABCDEFGHIJKLMNOPQRSTUVWXYZ\[\\\]\^_`ab].*|10\-sshd\-fips\.c[ !"#\$%'\(\)\*\+,\-\./0123456789:;=\?@ABCDEFGHIJKLMNOPQRSTUVWXYZ\[\\\]\^_`abcdefghijklmn].*|10\-sshd\-fips\.co[ !"#\$%'\(\)\*\+,\-\./0123456789:;=\?@ABCDEFGHIJKLMNOPQRSTUVWXYZ\[\\\]\^_`abcdefghijklm].*|10\-sshd\-fips\.con[ !"#\$%'\(\)\*\+,\-\./0123456789:;=\?@ABCDEFGHIJKLMNOPQRSTUVWXYZ\[\\\]\^_`abcde].*|10\-sshd\-fips\.conf|1|10|10\-|10\-s|10\-ss|10\-ssh|10\-sshd|10\-sshd\-|10\-sshd\-f|10\-sshd\-fi|10\-sshd\-fip|10\-sshd\-fips|10\-sshd\-fips\.|10\-sshd\-fips\.c|10\-sshd\-fips\.co|10\-sshd\-fips\.con)$</independent:filename>
+          <independent:pattern operation="pattern match">^\s*(?i:HostBasedAcceptedAlgorithms)(?:\s*=\s*|\s+)(?!(?:ecdsa-sha2-nistp256-cert-v01@openssh\.com,ecdsa-sha2-nistp384-cert-v01@openssh\.com,sk-ecdsa-sha2-nistp256-cert-v01@openssh\.com,rsa-sha2-512-cert-v01@openssh\.com,rsa-sha2-256-cert-v01@openssh\.com,ecdsa-sha2-nistp256,ecdsa-sha2-nistp384,sk-ecdsa-sha2-nistp256@openssh\.com,rsa-sha2-512,rsa-sha2-256)\s*$)\S.*$|^\s*(?i:HostBasedAcceptedAlgorithms)\s*$</independent:pattern>
+          <independent:instance datatype="int" operation="greater than or equal">1</independent:instance>
+        </independent:textfilecontent54_object>
+        <independent:textfilecontent54_object xmlns:independent="http://oval.mitre.org/XMLSchema/oval-definitions-5#independent" id="oval:org.OpenSsl:obj:47" version="1">
+          <independent:filepath>/etc/ssh/sshd_config</independent:filepath>
+          <independent:pattern operation="pattern match">^\s*(?i:PubkeyAcceptedAlgorithms)(?:\s*=\s*|\s+)(?!(?:ecdsa-sha2-nistp256-cert-v01@openssh\.com,ecdsa-sha2-nistp384-cert-v01@openssh\.com,sk-ecdsa-sha2-nistp256-cert-v01@openssh\.com,rsa-sha2-512-cert-v01@openssh\.com,rsa-sha2-256-cert-v01@openssh\.com,ecdsa-sha2-nistp256,ecdsa-sha2-nistp384,sk-ecdsa-sha2-nistp256@openssh\.com,rsa-sha2-512,rsa-sha2-256)\s*$)\S.*$|^\s*(?i:PubkeyAcceptedAlgorithms)\s*$</independent:pattern>
+          <independent:instance datatype="int" operation="greater than or equal">1</independent:instance>
+        </independent:textfilecontent54_object>
+        <independent:textfilecontent54_object xmlns:independent="http://oval.mitre.org/XMLSchema/oval-definitions-5#independent" id="oval:org.OpenSsl:obj:48" version="1">
+          <independent:path>/etc/ssh/sshd_config.d</independent:path>
+          <independent:filename operation="pattern match">^([ !"#\$%'\(\)\*\+,\-\./0].*|1[ !"#\$%'\(\)\*\+,\-\./].*|10[ !"#\$%'\(\)\*\+,].*|10\-[ !"#\$%'\(\)\*\+,\-\./0123456789:;=\?@ABCDEFGHIJKLMNOPQRSTUVWXYZ\[\\\]\^_`abcdefghijklmnopqr].*|10\-s[ !"#\$%'\(\)\*\+,\-\./0123456789:;=\?@ABCDEFGHIJKLMNOPQRSTUVWXYZ\[\\\]\^_`abcdefghijklmnopqr].*|10\-ss[ !"#\$%'\(\)\*\+,\-\./0123456789:;=\?@ABCDEFGHIJKLMNOPQRSTUVWXYZ\[\\\]\^_`abcdefg].*|10\-ssh[ !"#\$%'\(\)\*\+,\-\./0123456789:;=\?@ABCDEFGHIJKLMNOPQRSTUVWXYZ\[\\\]\^_`abc].*|10\-sshd[ !"#\$%'\(\)\*\+,].*|10\-sshd\-[ !"#\$%'\(\)\*\+,\-\./0123456789:;=\?@ABCDEFGHIJKLMNOPQRSTUVWXYZ\[\\\]\^_`abcde].*|10\-sshd\-f[ !"#\$%'\(\)\*\+,\-\./0123456789:;=\?@ABCDEFGHIJKLMNOPQRSTUVWXYZ\[\\\]\^_`abcdefgh].*|10\-sshd\-fi[ !"#\$%'\(\)\*\+,\-\./0123456789:;=\?@ABCDEFGHIJKLMNOPQRSTUVWXYZ\[\\\]\^_`abcdefghijklmno].*|10\-sshd\-fip[ !"#\$%'\(\)\*\+,\-\./0123456789:;=\?@ABCDEFGHIJKLMNOPQRSTUVWXYZ\[\\\]\^_`abcdefghijklmnopqr].*|10\-sshd\-fips[ !"#\$%'\(\)\*\+,\-].*|10\-sshd\-fips\.[ !"#\$%'\(\)\*\+,\-\./0123456789:;=\?@ABCDEFGHIJKLMNOPQRSTUVWXYZ\[\\\]\^_`ab].*|10\-sshd\-fips\.c[ !"#\$%'\(\)\*\+,\-\./0123456789:;=\?@ABCDEFGHIJKLMNOPQRSTUVWXYZ\[\\\]\^_`abcdefghijklmn].*|10\-sshd\-fips\.co[ !"#\$%'\(\)\*\+,\-\./0123456789:;=\?@ABCDEFGHIJKLMNOPQRSTUVWXYZ\[\\\]\^_`abcdefghijklm].*|10\-sshd\-fips\.con[ !"#\$%'\(\)\*\+,\-\./0123456789:;=\?@ABCDEFGHIJKLMNOPQRSTUVWXYZ\[\\\]\^_`abcde].*|10\-sshd\-fips\.conf|1|10|10\-|10\-s|10\-ss|10\-ssh|10\-sshd|10\-sshd\-|10\-sshd\-f|10\-sshd\-fi|10\-sshd\-fip|10\-sshd\-fips|10\-sshd\-fips\.|10\-sshd\-fips\.c|10\-sshd\-fips\.co|10\-sshd\-fips\.con)$</independent:filename>
+          <independent:pattern operation="pattern match">^\s*(?i:PubkeyAcceptedAlgorithms)(?:\s*=\s*|\s+)(?!(?:ecdsa-sha2-nistp256-cert-v01@openssh\.com,ecdsa-sha2-nistp384-cert-v01@openssh\.com,sk-ecdsa-sha2-nistp256-cert-v01@openssh\.com,rsa-sha2-512-cert-v01@openssh\.com,rsa-sha2-256-cert-v01@openssh\.com,ecdsa-sha2-nistp256,ecdsa-sha2-nistp384,sk-ecdsa-sha2-nistp256@openssh\.com,rsa-sha2-512,rsa-sha2-256)\s*$)\S.*$|^\s*(?i:PubkeyAcceptedAlgorithms)\s*$</independent:pattern>
+          <independent:instance datatype="int" operation="greater than or equal">1</independent:instance>
         </independent:textfilecontent54_object>
       </objects>
       <states>

@@ -87,6 +87,11 @@ var basePutFileTargets = []string{
 	"etc/ssh/sshd_config",
 	"etc/ssh/ssh_config.d/10-ssh-fips.conf",
 	"etc/ssh/sshd_config.d/10-sshd-fips.conf",
+	"etc/ssh/ssh_config.d/05-legacy.conf",
+	"etc/ssh/ssh_config.d/20-ssh-default.conf",
+	"etc/ssh/ssh_config.d/30-later.conf",
+	"etc/ssh/sshd_config.d/05-legacy.conf",
+	"etc/ssh/sshd_config.d/pam.conf",
 	"etc/ssl/certs/java/cacerts",
 	"etc/ssl/certs/java/.cacerts.sha256",
 }

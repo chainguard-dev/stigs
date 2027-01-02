@@ -541,6 +541,63 @@ var (
 	sshdConfigMain = []byte("Include /etc/ssh/sshd_config.d/*.conf\n")
 )
 
+// sshFipsClientConfEarlierCipher prepends a non-FIPS Ciphers line to the client
+// drop-in. OpenSSH keeps the first Ciphers value, so the later approved line is
+// ignored. DetectOpenSsl used to pass this file because one approved line existed.
+var sshFipsClientConfEarlierCipher = []byte("Host *\n" +
+	"    Ciphers chacha20-poly1305@openssh.com\n" +
+	"    Ciphers aes128-gcm@openssh.com,aes256-gcm@openssh.com,aes256-ctr,aes192-ctr,aes128-ctr\n" +
+	"    KexAlgorithms ecdh-sha2-nistp256,ecdh-sha2-nistp384\n" +
+	"    MACs hmac-sha2-256-etm@openssh.com,hmac-sha2-512-etm@openssh.com,hmac-sha2-256,hmac-sha2-512\n" +
+	"    RequiredRSASize 2048\n")
+
+// sshFipsServerConfEarlierCipher is the server counterpart of
+// sshFipsClientConfEarlierCipher.
+var sshFipsServerConfEarlierCipher = append(
+	[]byte("Ciphers chacha20-poly1305@openssh.com\n"),
+	sshFipsServerConf...,
+)
+
+// sshLegacyClientDropIn is an earlier client drop-in. OpenSSH reads
+// ssh_config.d in lexical order, so 05-legacy.conf is applied before
+// 10-ssh-fips.conf and its Ciphers value wins.
+var sshLegacyClientDropIn = []byte("Ciphers chacha20-poly1305@openssh.com\n")
+
+// sshConfigMainCipherBeforeInclude sets a non-FIPS Ciphers value above the
+// Include line. OpenSSH uses that first value and never reaches the drop-in
+// Ciphers line.
+var sshConfigMainCipherBeforeInclude = []byte("Ciphers chacha20-poly1305@openssh.com\n" +
+	"Include /etc/ssh/ssh_config.d/*.conf\n")
+
+// sshStockConfigMain and sshdStockConfigMain are the uncommented structure of
+// the stock OpenSSH 10.7 system configs: an Include of the drop-in directory,
+// with the sample algorithm lines left commented.
+var (
+	sshStockConfigMain = []byte("# system-wide client defaults\n" +
+		"Include /etc/ssh/ssh_config.d/*.conf\n" +
+		"\n" +
+		"# Host *\n" +
+		"#   Ciphers aes128-ctr,aes192-ctr,aes256-ctr,aes128-cbc,3des-cbc\n" +
+		"#   MACs hmac-md5,hmac-sha1,umac-64@openssh.com\n")
+	sshdStockConfigMain = []byte("# system-wide server defaults\n" +
+		"Include /etc/ssh/sshd_config.d/*.conf\n" +
+		"\n" +
+		"AuthorizedKeysFile\t.ssh/authorized_keys\n" +
+		"Subsystem\tsftp\t/usr/lib/ssh/sftp-server\n" +
+		"#Match User anoncvs\n" +
+		"#\tX11Forwarding no\n")
+)
+
+// sshStockClientDefaultDropIn is openssh-client's 20-ssh-default.conf. It sorts
+// after 10-ssh-fips.conf, so OpenSSH ignores its Ciphers line once the FIPS
+// drop-in has already set Ciphers. RequiredRSASize 2048 matches the FIPS value.
+var sshStockClientDefaultDropIn = []byte("Host *\n" +
+	"    Ciphers aes256-gcm@openssh.com,chacha20-poly1305@openssh.com,aes128-gcm@openssh.com,aes256-ctr,aes192-ctr,aes128-ctr\n" +
+	"    RequiredRSASize 2048\n")
+
+// sshdStockPAMDropIn is the stock server drop-in that only enables PAM.
+var sshdStockPAMDropIn = []byte("UsePAM yes\n")
+
 // fipsCoreOps returns the ops that satisfy the OpenSSL (non-SSH) DetectOpenSsl
 // criteria — FIPS module config, hardened openssl.cnf, both FIPS apk packages —
 // plus apk records for openssh-client and openssh-server so DetectOpenSsl's
@@ -1134,6 +1191,98 @@ func matrixCases() []matrixCase {
 				overlay.AppendFile("usr/lib/apk/db/installed", apkFIPSPackages),
 				overlay.AppendFile("usr/lib/apk/db/installed", apkOpenSSHServerStanza),
 			},
+			want: map[string]results.Result{ruleDetectOpenSsl: results.Fail},
+		},
+		{
+			// Issue #233 case 1: a non-FIPS Ciphers line before the approved line
+			// in the client FIPS drop-in. OpenSSH uses the first value.
+			name: "detect_openssl/fail_client_earlier_cipher_in_fips_dropin",
+			ops: append(fipsPresentOps(),
+				overlay.PutFile("etc/ssh/ssh_config.d/10-ssh-fips.conf", sshFipsClientConfEarlierCipher, 0o644, 0, 0),
+			),
+			want: map[string]results.Result{ruleDetectOpenSsl: results.Fail},
+		},
+		{
+			// Issue #233 case 2: an earlier client drop-in sets a non-FIPS cipher.
+			name: "detect_openssl/fail_client_earlier_dropin",
+			ops: append(fipsPresentOps(),
+				overlay.PutFile("etc/ssh/ssh_config.d/05-legacy.conf", sshLegacyClientDropIn, 0o644, 0, 0),
+			),
+			want: map[string]results.Result{ruleDetectOpenSsl: results.Fail},
+		},
+		{
+			// Issue #233 case 3: the main client config sets a non-FIPS cipher
+			// above its Include line.
+			name: "detect_openssl/fail_client_cipher_before_include",
+			ops: append(fipsPresentOps(),
+				overlay.PutFile("etc/ssh/ssh_config", sshConfigMainCipherBeforeInclude, 0o644, 0, 0),
+			),
+			want: map[string]results.Result{ruleDetectOpenSsl: results.Fail},
+		},
+		{
+			// Issue #233 case 4: a non-FIPS Ciphers line before the approved line
+			// in the server FIPS drop-in.
+			name: "detect_openssl/fail_server_earlier_cipher_in_fips_dropin",
+			ops: append(fipsPresentOps(),
+				overlay.PutFile("etc/ssh/sshd_config.d/10-sshd-fips.conf", sshFipsServerConfEarlierCipher, 0o644, 0, 0),
+			),
+			want: map[string]results.Result{ruleDetectOpenSsl: results.Fail},
+		},
+		{
+			// Stock OpenSSH 10.7 layout: commented sample algorithms in the main
+			// configs, the FIPS drop-ins, the later client default drop-in whose
+			// Ciphers line OpenSSH ignores, and the server PAM drop-in.
+			name: "detect_openssl/pass_stock_openssh_layout",
+			ops: append(fipsPresentOps(),
+				overlay.PutFile("etc/ssh/ssh_config", sshStockConfigMain, 0o644, 0, 0),
+				overlay.PutFile("etc/ssh/sshd_config", sshdStockConfigMain, 0o644, 0, 0),
+				overlay.PutFile("etc/ssh/ssh_config.d/20-ssh-default.conf", sshStockClientDefaultDropIn, 0o644, 0, 0),
+				overlay.PutFile("etc/ssh/sshd_config.d/pam.conf", sshdStockPAMDropIn, 0o644, 0, 0),
+			),
+			want: map[string]results.Result{ruleDetectOpenSsl: results.Pass},
+		},
+		{
+			// A later client drop-in may repeat a non-FIPS cipher: OpenSSH has
+			// already taken the value from 10-ssh-fips.conf.
+			name: "detect_openssl/pass_client_later_dropin_ignored",
+			ops: append(fipsPresentOps(),
+				overlay.PutFile("etc/ssh/ssh_config.d/30-later.conf", sshLegacyClientDropIn, 0o644, 0, 0),
+			),
+			want: map[string]results.Result{ruleDetectOpenSsl: results.Pass},
+		},
+		{
+			// Keyword=value is accepted by OpenSSH. An earlier equals-form
+			// non-FIPS cipher must fail even when the FIPS drop-in is intact.
+			name: "detect_openssl/fail_client_equals_separator_cipher",
+			ops: append(fipsPresentOps(),
+				overlay.PutFile("etc/ssh/ssh_config.d/05-legacy.conf", []byte("Ciphers=chacha20-poly1305@openssh.com\n"), 0o644, 0, 0),
+			),
+			want: map[string]results.Result{ruleDetectOpenSsl: results.Fail},
+		},
+		{
+			// OpenSSH keywords are case-insensitive. An earlier lowercase cipher
+			// directive must fail.
+			name: "detect_openssl/fail_client_lowercase_cipher_keyword",
+			ops: append(fipsPresentOps(),
+				overlay.PutFile("etc/ssh/ssh_config.d/05-legacy.conf", []byte("ciphers chacha20-poly1305@openssh.com\n"), 0o644, 0, 0),
+			),
+			want: map[string]results.Result{ruleDetectOpenSsl: results.Fail},
+		},
+		{
+			// A commented non-FIPS cipher in the main config is ignored by OpenSSH
+			// and must not fail DetectOpenSsl.
+			name: "detect_openssl/pass_client_commented_cipher_in_main_config",
+			ops: append(fipsPresentOps(),
+				overlay.PutFile("etc/ssh/ssh_config", []byte("# Ciphers chacha20-poly1305@openssh.com\nInclude /etc/ssh/ssh_config.d/*.conf\n"), 0o644, 0, 0),
+			),
+			want: map[string]results.Result{ruleDetectOpenSsl: results.Pass},
+		},
+		{
+			// An earlier server drop-in that sets a non-FIPS cipher must fail.
+			name: "detect_openssl/fail_server_earlier_dropin",
+			ops: append(fipsPresentOps(),
+				overlay.PutFile("etc/ssh/sshd_config.d/05-legacy.conf", sshLegacyClientDropIn, 0o644, 0, 0),
+			),
 			want: map[string]results.Result{ruleDetectOpenSsl: results.Fail},
 		},
 	}
